@@ -413,20 +413,18 @@ function imdbData($imdbID)
     if (!$resp['success']) 
     {
         $CLIENTERROR .= $resp['error']."\n";
-        dlog("get cast error: ".$resp['error']);
+        dlog("ERROR - get FULLCREDITS: ".$resp['error']);
     }
                 
-    if (!empty($resp['graphqlData']))
+    // for testing
+/*    if (!empty($resp['graphqlData']))
     {
-        $a=json_encode($resp['graphqlData'],  JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+        $json = json_encode($resp['graphqlData'],  JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
         $file_path = './cache/fullcredits_graphqlData.json';
-        file_put_contents($file_path, $a);
+        file_put_contents($file_path, $json);
     }
-    else
-    {
-        $CLIENTERROR .= "Cast/Director Data Not Found"."\n";
-        dlog("get cast error: "."Cast/Director Data Not Found");
-    }
+*/
+    
     // Cast
     // Directors
     #testing code save resp data from imdb
@@ -753,11 +751,12 @@ function imdbCastExtra(array $graphqlData)
     global $imdbIdPrefix;
 
     $cast = '';
-    $cnt  = 1;
+    $cnt  = 0;
 
     foreach ($graphqlData as $item)
     {
         // for testing
+/*        $cnt++;
         file_put_contents('./cache/graphqlData' . $cnt . '.json',
                           json_encode($item,
                                       JSON_PRETTY_PRINT |
@@ -765,9 +764,7 @@ function imdbCastExtra(array $graphqlData)
                                       JSON_UNESCAPED_UNICODE
                                      )
                           );
-
-        $cnt++;
-
+*/
         if (!isset($item['body']['data']['title']['creditsV2']['edges']) ||
             !is_array($item['body']['data']['title']['creditsV2']['edges']))
         {
@@ -776,30 +773,44 @@ function imdbCastExtra(array $graphqlData)
 
         foreach ($item['body']['data']['title']['creditsV2']['edges'] as $edge)
         {
-            if (!isset($edge['node']))
-            {
-                continue;
-            }
+            if (!isset($edge['node'])) {continue;}
+            
             $node = $edge['node'];
+
+            //  check for actors or actress only  to process
+            $isActorOrActress = false;
+
+            if (!empty($node['creditedRoles']['edges']))
+            {
+                foreach ($node['creditedRoles']['edges'] as $roleEdge)
+                {
+                    $categoryText = $roleEdge['node']['category']['text'] ?? '';
+
+                    if ($categoryText === 'Actor' ||
+                        $categoryText === 'Actress')
+                    {
+                        $isActorOrActress = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!$isActorOrActress) {continue;}
+            
+            // process cast item
             $actorId = isset($node['name']['id'])
                 ? $node['name']['id']
                 : '';
             $actor = isset($node['name']['nameText']['text'])
                 ? $node['name']['nameText']['text']
                 : '';
-            if ($actor === '')
-            {
-                continue;
-            }
+            if ($actor === '') {continue;}
 
             $roleParts = array();
 
             foreach ($node['creditedRoles']['edges'] as $roleEdge)
             {
-                if (!isset($roleEdge['node']))
-                {
-                    continue;
-                }
+                if (!isset($roleEdge['node'])) {continue;}
 
                 $roleNode = $roleEdge['node'];
 
