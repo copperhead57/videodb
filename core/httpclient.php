@@ -159,37 +159,51 @@ function httpClient($url, $cache = false, $para = null, $reload = false)
     if (empty($requestConfig['headers']['User-Agent'])) $requestConfig['headers']['User-Agent'] = filter_input(INPUT_SERVER, 'HTTP_USER_AGENT');
     if (empty($requestConfig['headers']['Referer'])) $requestConfig['headers']['Referer'] = $referer;
 
-        #dlog(date("Y-m-d")." T".date("H-i-s")." - Guzzle: Before: url:".$url);
-        $resp = $client->request($method, $url, $requestConfig);
-        #dlog(date("Y-m-d")." T".date("H-i-s")." - Guzzle: After: url:".$url);
+    #dlog(date("Y-m-d")." T".date("H-i-s")." - Guzzle: Before: url:".$url);
+    $resp = $client->request($method, $url, $requestConfig);
+    #dlog(date("Y-m-d")." T".date("H-i-s")." - Guzzle: After: url:".$url);
 
-        $response['error'] = '';
-        $response['url'] = $url;
-        $response['success'] = false;
-        $response['encoding'] = get_response_encoding($resp);
-        $response['header'] = $resp->getHeaders();
-        $response['data'] = (string) $resp->getBody();
+    $response['error'] = '';
+    $response['url'] = $url;
+    $response['success'] = false;
+    $response['encoding'] = get_response_encoding($resp);
+    $response['header'] = $resp->getHeaders();
+    $response['data'] = (string) $resp->getBody();
 
-        //* Commented out as to stop header already sent error
-        //if ($config['debug']) echoHeaders($response['header'])."<p>";
-        //if ($config['debug']) echo "data:<br>".htmlspecialchars($response['data'])."<p>";
+    $status = $resp->getStatusCode();    
+    // log response
+    if ($config['httpclientlog'])
+    {
+        $log = fopen('httpClient.log', 'a');
+        $logTime = date('Y-m-d H:i:s') . '.' . explode(' ', microtime())[1];
+        fwrite($log, "****** {$logTime} - Guzzle: url: {$url} Status: {$status}");
+        fwrite($log, headers_to_string($response['header']));
+        fclose($log);
+    }
 
-        $status = $resp->getStatusCode();    
-        // log response
-        if ($config['httpclientlog'])
-        {
-            $log = fopen('httpClient.log', 'a');
-            $logTime = date('Y-m-d H:i:s') . '.' . explode(' ', microtime())[1];
-            fwrite($log, "****** {$logTime} - Guzzle: url: {$url} Status: {$status}");
-            fwrite($log, headers_to_string($response['header']));
-            fclose($log);
-        }
-
-        if ($config['debug'])
-        {
-            $logTime = date('Y-m-d H:i:s') . '.' . explode(' ', microtime())[1];
-            dlog("******* {$logTime} - Guzzle: url: {$url} Status: {$status}");
-        }
+    if ($config['debug'])
+    {
+        $logTime = date('Y-m-d H:i:s') . '.' . explode(' ', microtime())[1];
+        dlog("******* {$logTime} - Guzzle: {$url} Status: {$status}");
+    }
+        
+    // for getting which need to be forced to playwright
+    if ($config['playwright'])
+    {
+        $log1 = fopen('GuzzleStatCode.log', 'a');
+        $logTime = date('Y-m-d H:i:s') . '.' . explode(' ', microtime())[1];
+        $contentType = $response['header']['Content-Type'][0];
+        $type = ($status == 202)
+            ? 'PLAYWRIGHT CANDIDATE'
+            : 'NOT PLAYWRIGHT CANDIDATE';
+        fwrite($log1,"******* {$logTime} - " .
+                     "{$type}:" . 
+                     "{$url} " .
+                     "Guzzle Status:{$status} " .
+                     "ContentType:" . ($contentType ?? 'unknown') .
+                     PHP_EOL);
+        fclose($log1);
+    }
     
     // verify status code
     switch ($status)
@@ -402,7 +416,7 @@ function runPlaywright(string $url): array
 
         case 'windows':
             $node   = escapeshellarg("$path/win/node/node.exe");
-            $script = escapeshellarg("$path/win/imdb-fetch-win-headed.mjs");
+            $script = escapeshellarg("$path/win/imdb-fetch-win-headless.mjs");
             $cmd = "cmd /C set \"PLAYWRIGHT_BROWSERS_PATH=$path/win/pw/node_modules/playwright-core/.local-browsers\" && $node $script " . escapeshellarg($url);
             break;
 
