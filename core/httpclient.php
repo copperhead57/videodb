@@ -90,6 +90,100 @@ function get_response_encoding($response)
 /**
  * HTTP Client
  *
+ * Returns the raw data from the given URL
+ * decides whether to call Guzzle or playwright
+ *
+ * @param  string  $url      URL to fetch
+ * @param  bool    $cache    use caching? defaults to false
+ * @param  string  $post     POST data, if nonempty POST is used instead of GET
+ * @param  integer $timeout  Timeout in seconds defaults to 15
+ * @return mixed             HTTP response
+ */
+function httpClient($url, $cache = false, $para = null, $reload = false)
+{
+    if (forcePlaywright($url))
+    {
+        $response = httpClientPlaywright($url);
+    }
+    else
+    {
+        $response =  httpClientGuzzle($url, $cache, $para, $reload);
+    }
+    return $response;
+}
+
+function forcePlaywright($url)
+{
+    /*
+    * November 2026:
+    * Extensive testing showed all imdb.com HTML pages
+    * return AWS WAF challenge pages to Guzzle (HTTP 202).
+    *
+    * Examples:
+    *   /
+    *   /title/*
+    *   /name/*
+    *   /fullcredits
+    *   /plotsummary
+    *   /faq
+    *   /reviews
+    *   /releaseinfo
+    *   /mediaviewer
+    *
+    * Therefore all imdb.com traffic is routed directly
+    * to Playwright.
+    */
+    $host = strtolower(parse_url($url, PHP_URL_HOST) ?? '');
+
+    return in_array($host,
+                    ['www.imdb.com',
+                     'imdb.com'
+                    ],
+                    true
+            );
+}
+
+/**
+ * HTTP Client Playwright
+ *
+ * Returns the raw data from the given URL using playwright
+ * @param  string  $url      URL to fetch
+ * @return mixed             HTTP response
+ */
+function httpClientPlaywright($url)
+{
+    /**
+    ** @todo
+    ** look into whether to cache the playwright data
+    */
+    $pw = runPlaywright($url);
+
+    if (!$pw['ok'])
+    {
+        return [
+            'error'   => 'Playwright failed: ' . $pw['error'],
+            'url'     => $url,
+            'success' => false,
+            'source'  => 'playwright-error'
+        ];
+    }
+
+    return [
+        'error'                => '',
+        'url'                  => $url,
+        'success'              => true,
+        'encoding'             => 'UTF-8',
+        'header'               => [],
+        'data'                 => $pw['html'],
+        'graphqlData'          => $pw['graphqlData'],
+        'wafChallengeDetected' => $pw['wafDetected'],
+        'source'               => 'playwright'
+    ];
+}
+
+/**
+ * HTTP Client Guzzle
+ *
  * Returns the raw data from the given URL, uses proxy when configured
  * and follows redirects
  *
@@ -100,7 +194,7 @@ function get_response_encoding($response)
  * @param  integer $timeout  Timeout in seconds defaults to 15
  * @return mixed             HTTP response
  */
-function httpClient($url, $cache = false, $para = null, $reload = false)
+function httpClientGuzzle($url, $cache = false, $para = null, $reload = false)
 {
     static $referer = 'https://www.imdb.com/search/';
     global $config;
@@ -187,12 +281,12 @@ function httpClient($url, $cache = false, $para = null, $reload = false)
         dlog("******* {$logTime} - Guzzle: {$url} Status: {$status}");
     }
         
-    // for getting which need to be forced to playwright
+    // for checking which need to be forced to playwright that have been missed
     if ($config['playwright'])
     {
         $log1 = fopen('GuzzleStatCode.log', 'a');
         $logTime = date('Y-m-d H:i:s') . '.' . explode(' ', microtime())[1];
-        $contentType = $response['header']['Content-Type'][0];
+        $contentType = $response['header']['Content-Type'][0] ?? 'unknown';
         $type = ($status == 202)
             ? 'PLAYWRIGHT CANDIDATE'
             : 'NOT PLAYWRIGHT CANDIDATE';
@@ -200,7 +294,7 @@ function httpClient($url, $cache = false, $para = null, $reload = false)
                      "{$type}:" . 
                      "{$url} " .
                      "Guzzle Status:{$status} " .
-                     "ContentType:" . ($contentType ?? 'unknown') .
+                     "ContentType:" . $contentType . 
                      PHP_EOL);
         fclose($log1);
     }
@@ -215,32 +309,9 @@ function httpClient($url, $cache = false, $para = null, $reload = false)
 
         case 202:
             // AWS WAF challenge → Playwright fallback
-            $pw = runPlaywright($url);
-            
-            if (!$pw['ok']) 
-            {
-                $response = [
-                    'error'   => 'Playwright failed: ' . $pw['error'],
-                    'url'     => $url,
-                    'success' => false,
-                    'source'  => 'playwright-error'
-                ];
-            } 
-            else 
-            {
-                $response = [
-                 'error'    => '',
-                 'url'      => $url,
-                 'success'  => true,
-                 'encoding' => 'UTF-8',
-                 'header'   => [],
-                 'data'     => $pw['html'],
-                 'graphqlData' => $pw['graphqlData'],
-                 'wafChallengeDetected' => $pw['wafDetected'],
-             //    'wafSolved' => $pw['wafSolved'],
-                 'source'   => 'playwright'
-                ];
-            }
+            $response = httpClientPlaywright($url);
+            $response['source'] = "PW-httpClientGuzzle";
+
             break;
 
         default:
