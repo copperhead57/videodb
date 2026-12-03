@@ -26,11 +26,6 @@ win/pw/package-lock.json
 win/node/
 
 ########################################
-# Persistent Browser Profiles (Windows)
-########################################
-win/chrome-profile/
-
-########################################
 # Playwright Environment (Windows)
 ########################################
 win/pw/

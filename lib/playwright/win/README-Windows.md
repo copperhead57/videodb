@@ -103,7 +103,7 @@ This checks:
 - Playwright CLI
 - Chromium
 - FFmpeg
-- Headed browser
+- Headless browser
 - Headless Shell browser
 - Winldd
 
@@ -191,7 +191,6 @@ If all items show **[OK]**, your environment is ready for installation.
 
     Removes:
         - node_modules
-        - chrome-profile
         - package-lock.json
 
     5c. Verify uninstall:
@@ -203,7 +202,6 @@ If all items show **[OK]**, your environment is ready for installation.
         - npm.cmd
         - npx.cmd
         - node_modules
-        - chrome-profile
         - package-lock.json
 
 ------------------------------------------------------------
@@ -228,7 +226,6 @@ If all items show **[OK]**, your environment is ready for installation.
             ffmpeg-xxxx/
             chromium_headless_shell-xxxx/
             winldd-xxxx/
-      chrome-profile/ %
       install-utils/
         pw-01-install-node.ps1
         pw-02-install-playwright.ps1
@@ -242,11 +239,10 @@ If all items show **[OK]**, your environment is ready for installation.
       pw-verify-install.ps1
       pw-run-test.ps1
       pw-verify-uninstall.ps1
-      imdb-fetch-win-headed.mjs 
+      imdb-fetch-win-headless.mjs 
       README-Windows.md
 
       * installed not part of the git structure
-      % created when running the application by playwright
 
     When Node 25 becomes LTS change:
         The following folders no longer exist:
@@ -328,8 +324,6 @@ Security Model (Safe for All Users)
     - Modifies no system files
     - Creates no registry entries
     - Installs no global packages
-    - Stores all browser data inside:
-          win/chrome-profile/
     - Can be deleted safely at any time
     - Leaves no traces on the system
 

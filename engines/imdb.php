@@ -413,9 +413,18 @@ function imdbData($imdbID)
     if (!$resp['success']) 
     {
         $CLIENTERROR .= $resp['error']."\n";
-        dlog("get cast error: ".$resp['error']);
+        dlog("ERROR - get FULLCREDITS: ".$resp['error']);
     }
-
+                
+    // for testing
+/*    if (!empty($resp['graphqlData']))
+    {
+        $json = json_encode($resp['graphqlData'],  JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+        $file_path = './cache/fullcredits_graphqlData.json';
+        file_put_contents($file_path, $json);
+    }
+*/
+    
     // Cast
     // Directors
     #testing code save resp data from imdb
@@ -454,7 +463,7 @@ function imdbData($imdbID)
             switch (strtolower($category['name'])) 
             {
                 case "cast":
-                    $cast = imdbGetCast($category, $imdbID);
+                    $cast = imdbGetCast($category, $resp['graphqlData']);
                     $data['cast'] = $cast;
                     $cast_done = true;
                     break;
@@ -652,17 +661,18 @@ function imdbActor($name, $actorid)
     return $ary;
 }
 
-function imdbGetCast(array $category, string $imdbID)
+function imdbGetCast(array $category, array $graphqlData)
 {
     $cast = [];
     if (isset($category['section']['items']) && is_array($category['section']['items'])) {
         $pageSize   = $category['pagination']['queryVariables']['first'];
         $total_cast = $category['section']['total'];
 
+        $cast = imdbCast($category['section']['items']);
+
         if ($total_cast > $pageSize) {
-            $cast = imdbCastExtra($imdbID, $category['id']);
-        } else {
-            $cast = imdbCast($category['section']['items']);
+            $castextra = imdbCastExtra($graphqlData);
+            $cast .= $castextra;
         }
     }
     return $cast;
@@ -736,103 +746,139 @@ function imdbCast(array $items)
     return $cast;
 }
 
-function imdbCastExtra($imdbID, $category)
+function imdbCastExtra(array $graphqlData)
 {
     global $imdbIdPrefix;
-    global $CLIENTERROR;
-    global $cache;
 
-    $param = ['header' => ['Accept' => 'application/json',
-                           'User-Agent' => 'Mozilla/5.0',
-                           'Content-Type' => 'application/json',
-                          ]
-             ];
-    $after = '';
     $cast = '';
-    
-    do 
+    $cnt  = 0;
+
+    foreach ($graphqlData as $item)
     {
-        $variables = json_encode
-                    (['after' => $after,
-                      'category' => $category,
-                      'const' => 'tt' . $imdbID,
-                      'first' => 250,
-                      'locale' => 'en-US',
-                      'originalTitleText' => false,
-                      'tconst' => 'tt' . $imdbID
-                     ]);
-
-        $extensions = json_encode
-                      (['persistedQuery' => ['sha256Hash' => '206f46cb5838734c4e1481f473330a60812313f07f36eaf9c8119a98c4cd309c',
-                                             'version' => 1]
-                       ]);
-
-        $url = 'https://caching.graphql.imdb.com/' .
-               '?operationName=TitleCreditPaginationV2WithLocale' .
-               '&variables=' . urlencode($variables) .
-               '&extensions=' . urlencode($extensions);
-        
-        $resp = httpClient($url, $cache, $param);
-        if (!$resp['success']) $CLIENTERROR .= $resp['error']."\n";
-
-        // Cast
-        #testing code save resp data from imdb
-        #file_put_contents('./cache/httpclient-php_imdbData_castextra.html', $resp['data']);  // write page data to file    
-        #file_put_contents('./cache/json-castextra', $resp['data']);  // write json data to file
-        $json_data_castextra = json_decode( $resp['data'],true);
-        #file_put_contents('./cache/jsonDecoded-castextra', print_r($json_data_castextra, true));  // write formated json data to file
-
-        if (isset($json_data_castextra['data']['title']['creditsV2']) &&
-            is_array($json_data_castextra['data']['title']['creditsV2'])) 
+        // for testing
+/*        $cnt++;
+        file_put_contents('./cache/graphqlData' . $cnt . '.json',
+                          json_encode($item,
+                                      JSON_PRETTY_PRINT |
+                                      JSON_UNESCAPED_SLASHES |
+                                      JSON_UNESCAPED_UNICODE
+                                     )
+                          );
+*/
+        if (!isset($item['body']['data']['title']['creditsV2']['edges']) ||
+            !is_array($item['body']['data']['title']['creditsV2']['edges']))
         {
-            $credits = $json_data_castextra['data']['title']['creditsV2'];
-            // Loop through each item in the items array
-            foreach ($credits['edges'] as $edge) 
+            continue;
+        }
+
+        foreach ($item['body']['data']['title']['creditsV2']['edges'] as $edge)
+        {
+            if (!isset($edge['node'])) {continue;}
+            
+            $node = $edge['node'];
+
+            //  check for actors or actress only  to process
+            $isActorOrActress = false;
+
+            if (!empty($node['creditedRoles']['edges']))
             {
-                // Check if the required keys exist.
-                $actorId   = isset($edge['node']['name']['id']) ? $edge['node']['name']['id'] : "";
-                $actor     = isset($edge['node']['name']['nameText']['text']) ? $edge['node']['name']['nameText']['text'] : "";
-                // Build the $character string from characters and attributes
-
-                if (is_array($edge['node']['characters'])) 
+                foreach ($node['creditedRoles']['edges'] as $roleEdge)
                 {
-                    $characterNames = array_map(function ($char) 
-                                                {
-                                                    return $char['name'];
-                                                }, $edge['node']['characters']);
-                    $role = implode(' / ', $characterNames);
+                    $categoryText = $roleEdge['node']['category']['text'] ?? '';
 
-                    if ($edge['node']['attributes']) 
+                    if ($categoryText === 'Actor' ||
+                        $categoryText === 'Actress')
                     {
-                        foreach($edge['node']['attributes'] as $attr) 
+                        $isActorOrActress = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!$isActorOrActress) {continue;}
+            
+            // process cast item
+            $actorId = isset($node['name']['id'])
+                ? $node['name']['id']
+                : '';
+            $actor = isset($node['name']['nameText']['text'])
+                ? $node['name']['nameText']['text']
+                : '';
+            if ($actor === '') {continue;}
+
+            $roleParts = array();
+
+            foreach ($node['creditedRoles']['edges'] as $roleEdge)
+            {
+                if (!isset($roleEdge['node'])) {continue;}
+
+                $roleNode = $roleEdge['node'];
+
+                $charParts = array();
+
+                foreach ($roleNode['characters']['edges'] as $charEdge)
+                {
+                    if (isset($charEdge['node']['name']))
+                    {
+                        $charParts[] = $charEdge['node']['name'];
+                    }
+                }
+
+                $roleText = implode(' / ', $charParts);
+
+                if (!empty($roleNode['attributes']))
+                {
+                    foreach ($roleNode['attributes'] as $attr)
+                    {
+                        if (!empty($attr['text']))
                         {
-                            $role .= " (" . $attr['text'] . ")";
+                            $roleText .= ' (' . $attr['text'] . ')';
                         }
                     }
-                } 
-                else 
-                {
-                    $role = $edge['node']['attributes']['text'];
                 }
-                if ($edge['node']['episodeCredits'] && $edge['node']['episodeCredits']['total'] > 0) 
-                {
-                    $total = $edge['node']['episodeCredits']['total'];
-                    $from = $edge['node']['episodeCredits']['yearRange']['year'];
-                    $to = $edge['node']['episodeCredits']['yearRange']['endYear'];
 
-                    $role .= ", $total episodes, $from";
-                    if ($to) 
+                if ($roleText !== '')
+                {
+                    $roleParts[] = $roleText;
+                }
+            }
+
+            $role = implode(' / ', $roleParts);
+
+            if (isset($node['episodeCredits']['total']) &&
+                $node['episodeCredits']['total'] > 0)
+            {
+                $total = $node['episodeCredits']['total'];
+
+                $from = isset($node['episodeCredits']['yearRange']['year'])
+                    ? $node['episodeCredits']['yearRange']['year']
+                    : '';
+
+                $to = isset($node['episodeCredits']['yearRange']['endYear'])
+                    ? $node['episodeCredits']['yearRange']['endYear']
+                    : '';
+
+                $role .= ', ' . $total . ' episode';
+
+                if ($total != 1)
+                {
+                    $role .= 's';
+                }
+
+                if ($from !== '')
+                {
+                    $role .= ', ' . $from;
+
+                    if ($to !== '' && $to !== null)
                     {
-                        $role .= "-$to";
+                        $role .= '-' . $to;
                     }
                 }
-                // Append the current actor's details
-                $cast .= "$actor::$role::$imdbIdPrefix$actorId\n";
             }
+
+            $cast .= $actor . '::' . $role . '::' . $imdbIdPrefix . $actorId . "\n";
         }
-    
-        $after = $credits['pageInfo']['endCursor'];
-    } while ($credits['pageInfo']['hasNextPage']);
-    
+    }
+
     return $cast;
 }

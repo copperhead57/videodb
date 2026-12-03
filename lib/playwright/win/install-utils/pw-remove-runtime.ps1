@@ -19,6 +19,7 @@ if (Test-Path $nodeModules) {
     Write-Host "  Removed node_modules"
 }
 
+# Remove legacy folders if they exist (safe cleanup)
 # Optional: remove browser profiles
 $chromeProfile = Join-Path $root "chrome-profile"
 if (Test-Path $chromeProfile) {
