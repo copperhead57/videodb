@@ -33,6 +33,8 @@ extract($_REQUEST, EXTR_OVERWRITE);
 if (!file_exists(CONFIG_FILE))
 {
     @copy('./config.sample.php', CONFIG_FILE);
+    // fix permission issues
+    chmod(CONFIG_FILE, 0664);
 }
 
 // set default

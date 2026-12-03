@@ -6,14 +6,17 @@
 # Load shared config (defines $root, $pwRoot, $utils, etc.)
 . "$PSScriptRoot\config.ps1"
 
+# Remove legacy folders if they exist (safe cleanup)
 # Persistent browser profile folder
 $profileDir = Join-Path $root "chrome-profile"
 
+# mainline
 Write-Host "=== Playwright Uninstaller ==="
 Write-Host ""
 Write-Host "This script will remove the Playwright environment:"
 Write-Host "  • $pwRoot\node_modules"
 Write-Host "  • $pwRoot\package-lock.json"
+Write-Host "  • $root\pw"
 Write-Host "  • $profileDir"
 Write-Host ""
 Write-Host "Press Y to uninstall Playwright or any other key to cancel..." -NoNewline
@@ -54,6 +57,10 @@ RemoveFolder "Playwright node_modules" (Join-Path $pwRoot "node_modules")
 # Remove ONLY Playwright’s package-lock.json
 RemoveFile "Playwright package-lock.json" (Join-Path $pwRoot "package-lock.json")
 
+# Remove Playwright’s directory - pw
+RemoveFolder "Playwright Directory" (Join-Path $root "pw")
+
+# Remove legacy folders if they exist (safe cleanup)
 # Remove persistent browser profile
 RemoveFolder "Chrome profile" $profileDir
 

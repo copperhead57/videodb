@@ -28,7 +28,6 @@ Write-Host ""
 
 Write-Host "=== Playwright Environment ==="
 CheckGone "node_modules" ".\node_modules"
-CheckGone "chrome-profile" ".\chrome-profile"
 CheckGone "package-lock.json" ".\package-lock.json"
 Write-Host ""
 

@@ -13,6 +13,7 @@ $nodeRT = Join-Path $root "node"
 $pwNodeModules = Join-Path $pwRoot "node_modules"
 $pwLockFile    = Join-Path $pwRoot "package-lock.json"
 
+# Remove legacy folders if they exist (safe cleanup)
 # Persistent browser profile
 $profileDir = Join-Path $root "chrome-profile"
 
@@ -36,6 +37,8 @@ Write-Host ""
 Write-Host "=== Playwright Environment ==="
 CheckGone "Playwright node_modules" $pwNodeModules
 CheckGone "Playwright package-lock.json" $pwLockFile
+
+# Remove legacy folders if they exist (safe cleanup)
 CheckGone "Chrome profile" $profileDir
 Write-Host ""
 
