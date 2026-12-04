@@ -1148,3 +1148,42 @@ function req_raw ($name, $filter = FILTER_UNSAFE_RAW, $options = FILTER_REQUIRE_
     return $value;
 }
 
+/**
+ * this returns the decoded json data from the supplied html
+ * this approach is used as issues using preg_match with backtrace limits
+ * 
+ * @param string $html
+ * @param string $scriptId
+  * @return array|null
+ */
+function extractScriptJson($html, $scriptId = '__NEXT_DATA__', $tag = 'noset')
+{
+    $pos = strpos($html, 'id="' . $scriptId . '"');
+
+    if ($pos === false) 
+    {
+        return null;
+    }
+    $start = strpos($html, '>', $pos);
+
+    if ($start === false) 
+    {
+        return null;
+    }
+
+    $start = $start + strlen('>');
+    $end = strpos($html, '</script>', $start);
+
+    if ($end === false) 
+    {
+        return null;
+    }
+    $rawJsonData = substr($html, $start, $end - $start);
+    
+    // for testing
+    #file_put_contents('./cache/nextdata-' . $tag . '.json', $rawJsonData);  // write raw json data to file
+    $JasonData = json_decode($rawJsonData,true);
+    #file_put_contents('./cache/nextdata-' . $tag . '-decoded.json', print_r($JasonData, true));  // write formated json data to file
+
+    return $JasonData;
+}

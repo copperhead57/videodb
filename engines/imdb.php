@@ -234,6 +234,7 @@ function imdbData($imdbID)
 
     // fetch mainpage
     $resp = httpClient($imdbServer.'/title/tt'.$imdbID.'/', $cache);     // added trailing / to avoid redirect
+ 
     #testing code save resp data from imdb
     #file_put_contents('./cache/httpclient-php_imdbData_title.html', $resp['data']);  // write page data to file
     
@@ -242,18 +243,10 @@ function imdbData($imdbID)
         $CLIENTERROR .= $resp['error']."\n";
         dlog("get mainpage error: ".$resp['error']);
     }
-
-    // extract json data from page
-    if (preg_match('#(\<script id\="__NEXT_DATA__".*?\>)(.*?)(\</script\>)#',$resp['data'],$matches))
-    {
-        #file_put_contents('./cache/nextdata.json', $matches[2]);  // write json data to file
-        $json_data = json_decode($matches[2],true);
-        #file_put_contents('./cache/nextdata-decoded.json', print_r($json_data, true));  // write formated json data to file
-    }
-    else
-    {
-        $json_data = null;
-    }
+    
+    // extract next data from the htlm
+    $json_data = null;
+    $json_data = extractScriptJson($resp['data'], "__NEXT_DATA__","titlePage");
 
     // add encoding
     $data['encoding'] = $resp['encoding'];
@@ -315,7 +308,6 @@ function imdbData($imdbID)
 
     // Runtime
     if (filter_var($json_data["props"]["pageProps"]["aboveTheFoldData"]["runtime"]["seconds"], FILTER_SANITIZE_NUMBER_INT) > 0) {
-        # use the runtime from the next_data json data
         $data['runtime'] = filter_var($json_data["props"]["pageProps"]["aboveTheFoldData"]["runtime"]["seconds"], FILTER_SANITIZE_NUMBER_INT) / 60;
     } else if (preg_match('/<li role="presentation" class="ipc-inline-list__item">(\d+)(?:<!-- --> ?)+(?:h|s).*?(?:(?:<!-- --> ?)+(\d+)(?:<!-- --> ?)+.+?)?<\/li>/si', $resp['data'], $ary)) {
         # handles Hours and maybe minutes. Some movies are exactly 1 hours.
@@ -401,13 +393,6 @@ function imdbData($imdbID)
         }
     }
 
-    // Plot
-    $plotText = $json_data["props"]["pageProps"]["aboveTheFoldData"]["plot"]["plotText"]["plainText"] ?? null;
-    if ($plotText !== null)
-    {
-        $data['plot'] = stripslashes($plotText);
-    }
-    
     // Fetch credits
     $resp = imdbFixEncoding($data, httpClient($imdbServer.'/title/tt'.$imdbID.'/fullcredits', $cache));
     if (!$resp['success']) 
@@ -430,21 +415,10 @@ function imdbData($imdbID)
     #testing code save resp data from imdb
     #file_put_contents('./cache/httpclient-php_imdbData_cast.html', $resp['data']);  // write page data to file    
 
-    // Increase the PCRE backtrack limit for a potentially large regex operation
-    $origBacktrackLimit = ini_get('pcre.backtrack_limit');
-    $newBacktrackLimit  = '10000000';
-    ini_set('pcre.backtrack_limit', $newBacktrackLimit);
-    
-    // extract json data from page
-    if (preg_match('#(\<script id\="__NEXT_DATA__".*?\>)(.*?)(\</script\>)#s',$resp['data'],$matches))
-    {
-        #file_put_contents('./cache/nextdata.json-cast', $matches[2]);  // write json data to file
-        $json_data_cast = json_decode($matches[2],true);
-        #file_put_contents('./cache/nextdata-decoded.json-cast', print_r($json_data_cast, true));  // write formated json data to file
-    }
-    //revert the PCRE limits back to their original values after regex operation,
-    ini_set('pcre.backtrack_limit', $origBacktrackLimit);
-    
+        // extract next data from the htlm
+    $json_data_cast = null;
+    $json_data_cast = extractScriptJson($resp['data'], "__NEXT_DATA__","fullcreditsPage");
+      
     // cast and directors
     $data['cast'] = "";
     $data['director'] = "";
@@ -483,31 +457,37 @@ function imdbData($imdbID)
             }
         }
     }
-   
-    // Fetch plot
-    $resp = $resp = imdbFixEncoding($data, httpClient($imdbServer.'/title/tt'.$imdbID.'/plotsummary', $cache));
-    if (!$resp['success']) $CLIENTERROR .= $resp['error']."\n";
-
-    // Plot
-    //<li class="ipl-zebra-list__item" id="summary-ps0695557">
-    //  <p>A nameless first person narrator (<a href="/name/nm0001570/">Edward Norton</a>) attends support groups in attempt to subdue his emotional state and relieve his insomniac state. When he meets Marla (<a href="/name/nm0000307/">Helena Bonham Carter</a>), another fake attendee of support groups, his life seems to become a little more bearable. However when he associates himself with Tyler (<a href="/name/nm0000093/">Brad Pitt</a>) he is dragged into an underground fight club and soap making scheme. Together the two men spiral out of control and engage in competitive rivalry for love and power. When the narrator is exposed to the hidden agenda of Tyler&#39;s fight club, he must accept the awful truth that Tyler may not be who he says he is.</p>
-    //  <div class="author-container">
-    //      <em>&mdash;<a href="/search/title?plot_author=Rhiannon&view=simple&sort=alpha&ref_=ttpl_pl_0">Rhiannon</a></em>
-    //  </div>
-    //</li>
-    preg_match('/<li class="ipl-zebra-list__item" id="summary-p.\d+">\s+<p>(.+?)<\/p>/is', $resp['data'], $ary);
-    if ($ary[1])
+    
+    $data['plot'] = "";
+    // Plot from main movie page
+    $plotText = $json_data["props"]["pageProps"]["aboveTheFoldData"]["plot"]["plotText"]["plainText"] ?? null;
+    if ($plotText !== null)
     {
-        $data['plot'] = trim($ary[1]);
-        $data['plot'] = preg_replace('/&#34;/', '"', $data['plot']); //Replace HTML " with "
-
-        // removed linked actors like: <a href="/name/nm0001570?ref_=tt_stry_pl">Edward Norton</a>
-        $data['plot'] = preg_replace('/<a href="\/name\/nm\d+.+?">/', '', $data['plot']);
-        $data['plot'] = preg_replace('/<\/a>/', '', $data['plot']);
-        $data['plot'] = preg_replace('/\s+/s', ' ', $data['plot']);
+        $data['plot'] = stripslashes($plotText);
     }
+    
+    if ($data['plot'] === '')
+    {
+        // Fetch plot from plot summary page if not on main page
+        $resp = imdbFixEncoding($data, httpClient($imdbServer.'/title/tt'.$imdbID.'/plotsummary', $cache));
+        if (!$resp['success']) $CLIENTERROR .= $resp['error']."\n";
 
-    $data['plot'] = html_clean_utf8($data['plot']);
+        //testing code save resp data from imdb
+        #file_put_contents('./cache/httpclient-php_imdbplotsummary.html', $resp['data']);
+
+            // extract next data from the htlm
+        $json_data = null;
+        $json_data = extractScriptJson($resp['data'], "__NEXT_DATA__","plotSummaryPage");
+
+        if ($json_data !== null)
+        {
+            $plotText = $json_data["props"]["pageProps"]["contentData"]["entityMetadata"]["plot"]["plotText"]["plainText"] ?? null;
+            if ($plotText !== null) 
+            {
+                $data['plot'] = stripslashes($plotText);
+            }
+        }
+    }
 
     return $data;
 }
@@ -627,9 +607,10 @@ function imdbActor($name, $actorid)
 
     // search directly by id or via name?
     $resp = httpClient(imdbActorUrl($name, $actorid), $cache);
-    //testing code save resp data from imdb
-    //$file_path = './cache/httpclient-php_imdbActor_call_1.html';
-    //file_put_contents($file_path, $resp['data']);
+    
+    #testing code save resp data from imdb
+    #$file_path = './cache/httpclient-php_imdbActor_call_1.html';
+    #file_put_contents($file_path, $resp['data']);
 
     // if not direct match load best match
     if (preg_match('#<b>Popular Names</b>.+?<a\s+href="(.*?)">#i', $resp['data'], $m) ||
@@ -641,9 +622,9 @@ function imdbActor($name, $actorid)
             $m[1] = $imdbServer.$m[1];
         }
         $resp = httpClient($m[1], true);
-        //testing code save resp data from imdb
-        //$file_path = './cache/httpclient-php_/_imdbActor_call_2.html';
-        //file_put_contents($file_path, $resp['data']);
+        #testing code save resp data from imdb
+        #$file_path = './cache/httpclient-php_/_imdbActor_call_2.html';
+        #file_put_contents($file_path, $resp['data']);
     }
 
     // now we should have loaded the best match
