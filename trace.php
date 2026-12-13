@@ -495,7 +495,7 @@ function fixup_javascript($html)
         // for lnkstop  links
         if (strpos($js_file_data, 'defaultMessage:"Cast & crew"') !== false) 
         {
-            $js_file_data = replace_javascript_lnkstop  ($js_file_data);
+            $js_file_data = replace_javascript_lnkstop  ($js_file_data, $html);
             $partfilename .= '-lnkstop';
         }    
 
@@ -1221,7 +1221,7 @@ function replace_javascript_episodelist ($js_file_data, $html)
  * @param   string  $js_file_data   imdb supplied javascript
  * @return  string  $js_file_data   amended javascript
  */
-function replace_javascript_lnkstop ($js_file_data)
+function replace_javascript_lnkstop ($js_file_data, $html)
 {
     global $iframe;
     // allow for iframe templates
@@ -1247,7 +1247,7 @@ function replace_javascript_lnkstop ($js_file_data)
         $js_file_data = preg_replace($pattern,
                                      $matches[0]."'"."?$iframe_val&videodburl=https://www.imdb.com"."'"."+",
                                      $js_file_data);
-    } 
+    }
    
     // prevoius and next cevrons around all episodes
     //previousEpisode?.id,p=u?
@@ -1342,18 +1342,34 @@ function replace_javascript_lnkstop ($js_file_data)
                                      $js_file_data);
     }
     
-    // back button of episode list page
-    // let{text:t,routeArgs:i,routeConfig:s,routeQuery:n,...o}=e,
-    // 1111111111111111111111111111111111123333333333333333333333
-    $pattern = '#(let{text:.*?,routeArgs:.*?,routeConfig:)(.*?)(,routeQuery:.*?=.*?,)#';
+    // back button of episode list page others (fullcredits, triva, faq etc)
+    //preIcon:"arrow-left",href: T,
+    $pattern = '#(preIcon:"arrow\-left",href:)(.*?)(\,)#';
     unset($matches);
     if (preg_match($pattern, $js_file_data, $matches))
     {
-        $js_file_data = preg_replace($pattern,
-                                     $matches[1].'My_'.$matches[2].$matches[3].$matches[2].'="?'.$iframe_val.'&videodburl=https://www.imdb.com"+My_'.$matches[2].',',
-                                     $js_file_data);
-      }
-  
+        $jsPreIcon = $matches[1];
+        $jsVar1 = $matches[2];
+        $jsTail = $matches[3];
+        
+        // get back link from html returned
+        // native from imdb
+        // data-testid="back-button" href="/title/tt0076987/?ref_=ttep_ov_bk"> 
+        // after fixup_html
+        // data-testid="back-button" href="http://?????/?????/videodb/trace.php?videodburl=https%3A%2F%2Fwww.imdb.com%2Ftitle%2Ftt0076987%2F%3Fref_%3Dttep_ov_bk&iframe=2">"
+        $pattern_html = '#(data-testid="back-button" href=.*?//.*?/)(.*?)(\>)#';
+        unset($matches);
+        if(preg_match($pattern_html, $html, $matches))
+        {
+            $replaceText = $jsPreIcon . '"/' . $matches[2] . $jsTail;
+
+            $js_file_data = preg_replace($pattern,
+                                         $replaceText,
+                                         $js_file_data
+                                        );
+        }
+    }
+    
     //photo link on episode list to main page
     //loading:"eager"},dynamicWidth:!0,href:$?z({tconst:Z,refSuffix:v.C.POSTER}):q({nconst:Z,refSuffix:v.C.POSTER}),
     $pattern = '#(loading:.*?,href:\$\?)(.*?\({tconst:.*?POSTER}\):)(.*?\({nconst.*?POSTER}\),)#';
@@ -1375,10 +1391,14 @@ function replace_javascript_lnkstop ($js_file_data)
     if (preg_match($pattern, $js_file_data, $matches))
     {
         $js_file_data = preg_replace($pattern,
-                                     $matches[0]."'"."?$iframe_val&videodburl=https://www.imdb.com"."'"."+",
+                                     $matches[0].
+                                     "'".
+                                     "?$iframe_val&videodburl=https://www.imdb.com".
+                                     "'".
+                                     "+",
                                      $js_file_data);
-    }      
-      
+    }
+         
     return ($js_file_data);
 }
 
@@ -1435,10 +1455,8 @@ else
     $page = request();
     
     //testing code page from call to imdb
-    /*
-    $file_path = './cache/'.date("Y-m-d")." T".date("H-i-s").' - pagedata-html-before-processing.log';
-    file_put_contents($file_path, $page);
-    */
+    #$file_path = './cache/'.date("Y-m-d")." T".date("H-i-s").' - pagedata-html-before-processing.log';
+    #file_put_contents($file_path, $page);
     
     $fetchtime = time() - $fetchtime;
 
@@ -1451,13 +1469,16 @@ else
 
     // convert HTML for output
     $page = fixup_HTML($page);
+    
+    //testing code page after our processing
+    #$file_path = './cache/'.date("Y-m-d")." T".date("H-i-s").' - pagedata-html-after-htmlprocessing.log';
+    #file_put_contents($file_path, $page);
+    
     $page = fixup_javascript($page);
     
     //testing code page after our processing
-    /*
-    $file_path = './cache/'.date("Y-m-d")." T".date("H-i-s").' - pagedata-html-after-processing.log';
-    file_put_contents($file_path, $page)
-    */
+    #$file_path = './cache/'.date("Y-m-d")." T".date("H-i-s").' - pagedata-html-after-Allprocessing.log';
+    #file_put_contents($file_path, $page);
 }
 
 if (!empty($videodburl))
