@@ -23,7 +23,7 @@ $striptags  = array('iframe','object','embed','ads','html','head','body','!DOCTY
  */
 $iframe = req_int('iframe');
 $videodburl = req_string('videodburl'); // #18
-$videodbreload = req_int('videodbreload');
+$videodbreload = (int) req_int('videodbreload');
 
 /**
  * Figures out which part of a given URI is server and path
@@ -329,69 +329,63 @@ function fixup_HTML($html)
 
 function request($urlonly=false)
 {
-	global $urlid, $url;
-	
-	// get or post?
-	$pass = ($_POST) ? $_POST : $_GET;
-        $request = '';
-	// don't use $_REQUEST or cookies will screw up the query	
-	foreach ($pass as $key => $value) 
+    global $urlid, $url, $videodbreload;;
+
+    // get or post?
+    $pass = ($_POST) ? $_POST : $_GET;
+    $request = '';
+    // don't use $_REQUEST or cookies will screw up the query	
+    foreach ($pass as $key => $value) 
     {
-		switch ($key) 
+        switch ($key) 
         {
-			case $urlid:
-				$url = html_entity_decode(urldecode($value));
-				break;				
-			case session_name():
-			case 'videodbreload':
-			case 'iframe':
-				break;
-//                        case 'q':	
-//                            $url = 'http://www.imdb.com/find';  // quick fix for search 
-			default:
-				if ($request) $request .= "&";
-				$request .= "$key=$value";
-		}
-	}
+            case $urlid:
+                    $url = html_entity_decode(urldecode($value));
+                    break;				
+            case session_name():
+            case 'videodbreload':
+            case 'iframe':
+                    break;
+//            case 'q':	
+//                 $url = 'http://www.imdb.com/find';  // quick fix for search 
+            default:
+                    if ($request) $request .= "&";
+                    $request .= "$key=$value";
+        }
+    }
 
-	// going directly to trace.php without options?
-	if (!$url) $url = 'http://www.imdb.com';
+    // going directly to trace.php without options?
+    if (!$url) $url = 'http://www.imdb.com';
 
-	// remove session identifier before request is sent or caching will not work
-	$url = preg_replace("/&".SID."$/", "", $url);
-	// workaround for fishy IMDB URLs
-	$url = preg_replace("/\&amp;/", "&", $url);
+    // remove session identifier before request is sent or caching will not work
+    $url = preg_replace("/&".SID."$/", "", $url);
+    // workaround for fishy IMDB URLs
+    $url = preg_replace("/\&amp;/", "&", $url);
 
-	// don't fetch, just find target
-	if ($urlonly) return($url);
+    // don't fetch, just find target
+    if ($urlonly) return($url);
 
-	// append request parameters
-        $post = "";
-        if ($_POST) {
-		$post = $request;
-	} elseif ($request) {
-            if (preg_match("#\?#",$url,$matches))
-            {
-                $url .= "&".$request;
-            }
-            else
-            {
-		$url .= "?".$request;
-            }
-	}
+    // append request parameters
+    $post = "";
+    if ($_POST) {
+            $post = $request;
+    } elseif ($request) {
+        if (preg_match("#\?#",$url,$matches))
+        {
+            $url .= "&".$request;
+        }
+        else
+        {
+            $url .= "?".$request;
+        }
+    }
 
     // encode possible spaces, use %20 instead of +
-	$url = preg_replace('/ /','%20', $url);
+    $url = preg_replace('/ /','%20', $url);
 
-     $dbreload = "";
-     if (isset($_GET['videodbreload']))
-     {
-         $dbreload = $_GET['videodbreload'];
-     }
-     
-    $response = httpClient($url, $dbreload != 'Y', array('post' => $post));
+    $response = httpClient($url, $videodbreload != 1, array('post' => $post));
 
-	// url after redirect
+    // url after redirect
     get_base($response['url']);
 
     if ($response['success'] != true)
