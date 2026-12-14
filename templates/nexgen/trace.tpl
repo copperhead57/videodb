@@ -37,37 +37,8 @@
 
 </div>
 
-<!-- URL Sync Script -->
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const iframe = document.getElementById("inlineFrameIMDB");
-        const reloadBtn = document.querySelector("a.submit");
-        const openBtn = document.querySelector("a[target='_blank']");
-
-        function updateButtons() {
-            try {
-                const fullUrl = iframe.contentWindow.location.href;
-
-                const match = fullUrl.match(/videodburl=([^&]+)/);
-                if (!match) return;
-
-                const imdbUrl = decodeURIComponent(match[1]);
-
-                reloadBtn.href =
-                    "trace.php?iframe=1&videodburl=" +
-                    encodeURIComponent(imdbUrl) +
-                    "&videodbreload=1";
-
-                openBtn.href = imdbUrl;
-
-            } catch (e) {
-                // IMDb cross-origin → ignore
-            }
-        }
-
-        iframe.addEventListener("load", updateButtons);
-    });
-</script>
+<!-- SCRIPT 1: Sync "Open in Browser" + Reload button -->
+<script src="./javascript/trace-reload-button.js"></script>
 
 <!-- Shared spinner/navigation logic -->
 <script src="./javascript/trace.js"></script>
