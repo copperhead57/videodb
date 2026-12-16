@@ -284,19 +284,21 @@ function httpClientGuzzle($url, $cache = false, $para = null, $reload = false)
     // for checking which need to be forced to playwright that have been missed
     if ($config['playwright'])
     {
-        $log1 = fopen('GuzzleStatCode.log', 'a');
+        // Generate per-request log ID used in pwlog
+        $logId = substr(md5(microtime(true) . rand()), 0, 8);
         $logTime = date('Y-m-d H:i:s') . '.' . explode(' ', microtime())[1];
         $contentType = $response['header']['Content-Type'][0] ?? 'unknown';
         $type = ($status == 202)
-            ? 'PLAYWRIGHT CANDIDATE'
-            : 'NOT PLAYWRIGHT CANDIDATE';
-        fwrite($log1,"******* {$logTime} - " .
-                     "{$type}:" . 
-                     "{$url} " .
-                     "Guzzle Status:{$status} " .
-                     "ContentType:" . $contentType . 
-                     PHP_EOL);
-        fclose($log1);
+                    ? 'PLAYWRIGHT CANDIDATE'
+                    : 'NOT PLAYWRIGHT CANDIDATE';
+
+        $msg = "******* {$logTime} - " .
+               "{$type}:" . 
+               "{$url} " .
+               "Guzzle Status:{$status} " .
+               "ContentType:" . $contentType;
+        pwlog($msg, $logId);
+        
     }
     
     // verify status code
@@ -669,7 +671,7 @@ function pwlog($msg, $logId)
     
     if ($config['playwright'])
     {
-        dlog("[PW:$logId] $msg");
+        dlog_pw("[PW:$logId] $msg");
     }
 }
 

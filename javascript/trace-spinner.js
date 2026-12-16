@@ -5,14 +5,19 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
+    const debug = false;
+    function log(...args) {
+        if (debug) {
+            console.log(...args);
+        }
+    }
+    
     const iframe = document.getElementById("inlineFrameIMDB");
     const spinner = document.getElementById("iframeSpinner");
 
     if (!iframe || !spinner) return; // Template missing required elements
 
-    //
     // Spinner helpers
-    //
     function showSpinnerWithText(text) {
         spinner.textContent = text;
         spinner.style.display = "flex";   // SHOW spinner
@@ -22,9 +27,7 @@ document.addEventListener("DOMContentLoaded", function () {
         showSpinnerWithText("Getting Requested Page…");
     }
 
-    //
     // Attach click + JS navigation hooks inside iframe
-    //
     function attachNavigationHooks() {
         try {
             const win = iframe.contentWindow;
@@ -42,15 +45,19 @@ document.addEventListener("DOMContentLoaded", function () {
                     node = node.parentNode;
                 }
             });
-
+            
+            doc.addEventListener("submit", function (e) {
+                if (e.target.tagName === "FORM") {
+                    log("my_form_submit =", e.target);
+                    showDefaultSpinner();
+                }
+            });
         } catch (e) {
             // Cross-origin → cannot attach hooks
         }
     }
 
-    //
     // Escape internal VideoDB pages
-    //
     iframe.addEventListener("load", () => {
         try {
             const url = iframe.contentWindow.location.href;
@@ -70,14 +77,10 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
-    //
     // Initial state
-    //
     // spinner.style.display = "none"; // Start hidden
 
-    //
     // When iframe loads: hide spinner + attach hooks
-    //
     iframe.addEventListener("load", function () {
         spinner.style.display = "none"; // Hide when loaded
         attachNavigationHooks();        // Attach click + JS hooks
