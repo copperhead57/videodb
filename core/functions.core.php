@@ -69,6 +69,16 @@ function dlog($var)
 }
 
 /**
+ * Write to playwright debug log
+ *
+ * @param   mixed   $var    Variable to dump
+ */
+function dlog_pw($var)
+{
+    file_append(LOG_PW_FILE, $var);
+}
+
+/**
  * safe formoutputter
  *
  * @param  string $name     The input string

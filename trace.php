@@ -329,7 +329,7 @@ function fixup_HTML($html)
 
 function request($urlonly=false)
 {
-    global $urlid, $url, $videodbreload;;
+    global $urlid, $url, $videodbreload;
 
     // get or post?
     $pass = ($_POST) ? $_POST : $_GET;
@@ -381,7 +381,11 @@ function request($urlonly=false)
     }
 
     // encode possible spaces, use %20 instead of +
-    $url = preg_replace('/ /','%20', $url);
+    // not for find as spaces in find string must remain as spaces
+    if (strpos($url, '/find?') === false)
+    {
+        $url = str_replace(' ', '%20', $url);
+    }
 
     $response = httpClient($url, $videodbreload != 1, array('post' => $post));
 
@@ -980,7 +984,7 @@ function replace_javascript_srchlist ($js_file_data, $html)
     $x = 0;
     foreach ($title_data['titleResults']['results'] as $object) 
     {
-            $imdb_id = filter_var($object['id'], FILTER_SANITIZE_NUMBER_INT);
+            $imdb_id = filter_var($object['index'], FILTER_SANITIZE_NUMBER_INT);
             $title_data['titleResults']['results'][$x]['imdbid'] = $imdb_id;
         
         $title_data['titleResults']['results'][$x]['videodbid'] = 0;
@@ -1458,7 +1462,7 @@ else
     $page = request();
     
     //testing code page from call to imdb
-    #$file_path = CACHE.'/' .date("Y-m-d")." T".date("H-i-s").' - pagedata-html-before-processing.log';
+    #$file_path = CACHE.'/' .date("Y-m-d")." T".date("H-i-s").' - pagedata-html-from-web.log';
     #file_put_contents($file_path, $page);
     
     $fetchtime = time() - $fetchtime;
@@ -1480,7 +1484,7 @@ else
     $page = fixup_javascript($page);
     
     //testing code page after our processing
-    #$file_path = CACHE.'/'.date("Y-m-d")." T".date("H-i-s").' - pagedata-html-after-Allprocessing.log';
+    #$file_path = CACHE.'/'.date("Y-m-d")." T".date("H-i-s").' - pagedata-html-after-javascriptprocessing.log';
     #file_put_contents($file_path, $page);
 }
 

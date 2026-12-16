@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", function () {
             console.log(...args);
         }
     }
+    
     const iframe = document.getElementById("inlineFrameIMDB");
     const openBtn = document.querySelector("#actions a[target='_blank']");
     const reloadBtn = document.querySelector("#actions a.submit");
@@ -33,7 +34,23 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
-            const imdbUrl = decodeURIComponent(match[1]);
+            let imdbUrl = decodeURIComponent(match[1]);
+
+            // IMDb search pages store q and ref_ as separate parameters
+            if (imdbUrl.endsWith("/find")) {
+                const qMatch = fullUrl.match(/[?&]q=([^&]+)/);
+                const refMatch = fullUrl.match(/[?&]ref_=([^&]+)/);
+                log("my_qMatch =", qMatch);
+                log("my_refMatch =", refMatch);
+                
+                if (qMatch) {
+                    imdbUrl += "?q=" + decodeURIComponent(qMatch[1]);
+
+                    if (refMatch) {
+                        imdbUrl += "&ref_=" + decodeURIComponent(refMatch[1]);
+                    }
+                }
+            }
             currentImdbUrl = imdbUrl;
             log("my_ReloadButton_currentImdbUrl =", currentImdbUrl);
                         
