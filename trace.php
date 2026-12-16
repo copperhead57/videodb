@@ -1351,16 +1351,25 @@ function replace_javascript_lnkstop ($js_file_data, $html)
         // data-testid="back-button" href="/title/tt0076987/?ref_=ttep_ov_bk"> 
         // after fixup_html
         // data-testid="back-button" href="http://?????/?????/videodb/trace.php?videodburl=https%3A%2F%2Fwww.imdb.com%2Ftitle%2Ftt0076987%2F%3Fref_%3Dttep_ov_bk&iframe=2">"
-        $pattern_html = '#(data-testid="back-button" href=.*?//.*?/)(.*?)(\>)#';
+        $pattern_html = '#(data-testid="back-button" href=")(.*?)("\>)#';
         unset($matches);
-        if(preg_match($pattern_html, $html, $matches))
+        if (preg_match($pattern_html, $html, $matches))
         {
-            $replaceText = $jsPreIcon . '"/' . $matches[2] . $jsTail;
+            $parsedUrl = parse_url($matches[2]);
+            $parsedUrl_path  = $parsedUrl['path']  ?? '';
+            $parsedUrl_query = $parsedUrl['query'] ?? '';
 
-            $js_file_data = preg_replace($pattern,
-                                         $replaceText,
-                                         $js_file_data
-                                        );
+            if ($parsedUrl_path !== "" and $parsedUrl_query !== "")
+            {
+                $replaceText = $jsPreIcon . 
+                               '"'.$parsedUrl_path.'?'.$parsedUrl_query.'"' .
+                               $jsTail;
+                $js_file_data = preg_replace($pattern,
+                                             $replaceText,
+                                             $js_file_data
+                                            );    
+            }
+
         }
     }
     
@@ -1449,7 +1458,7 @@ else
     $page = request();
     
     //testing code page from call to imdb
-    #$file_path = './cache/'.date("Y-m-d")." T".date("H-i-s").' - pagedata-html-before-processing.log';
+    #$file_path = CACHE.'/' .date("Y-m-d")." T".date("H-i-s").' - pagedata-html-before-processing.log';
     #file_put_contents($file_path, $page);
     
     $fetchtime = time() - $fetchtime;
@@ -1465,13 +1474,13 @@ else
     $page = fixup_HTML($page);
     
     //testing code page after our processing
-    #$file_path = './cache/'.date("Y-m-d")." T".date("H-i-s").' - pagedata-html-after-htmlprocessing.log';
+    #$file_path = CACHE.'/'.date("Y-m-d")." T".date("H-i-s").' - pagedata-html-after-htmlprocessing.log';
     #file_put_contents($file_path, $page);
     
     $page = fixup_javascript($page);
     
     //testing code page after our processing
-    #$file_path = './cache/'.date("Y-m-d")." T".date("H-i-s").' - pagedata-html-after-Allprocessing.log';
+    #$file_path = CACHE.'/'.date("Y-m-d")." T".date("H-i-s").' - pagedata-html-after-Allprocessing.log';
     #file_put_contents($file_path, $page);
 }
 
@@ -1487,54 +1496,45 @@ if ($iframe == 2 || !empty($matches_ajax) || !empty($matches_json) || !empty($ma
     if ($matches_json)
     {
         //testing code
-        /*
-        $file_path = './cache/pagedata-json-before-processing.txt';
-        file_put_contents($file_path, $page);
-        */
+        #$file_path = CACHE.'/pagedata-json-before-processing.txt';
+        #file_put_contents($file_path, $page);
         
         $page = fixup_json($page);
 
         //testing code page after json amended
-        /*
-        $file_path = './cache/pagedata-json-after-processing.txt';
-        file_put_contents($file_path, $page);
-        */
+        #$file_path = CACHE.'/pagedata-json-after-processing.txt';
+        #file_put_contents($file_path, $page);
     }
     elseif ($matches_json_1)
     {
-        /*
-        $current_time = date("Y-m-d")." T".date("H-i-s");  
-        $file_path = './cache/pagedata-json_1-no-processing_json-'.$current_time.'.txt';
-        file_put_contents($file_path, $page);  
-        */      
+        #$current_time = date("Y-m-d")." T".date("H-i-s");  
+        #$file_path = CACHE.'/pagedata-json_1-no-processing_json-'.$current_time.'.txt';
+        #file_put_contents($file_path, $page);  
     }
     elseif ($matches_ajax)
     {
-        /*
-        $current_time = date("Y-m-d")." T".date("H-i-s");
-        $file_path = './cache/pagedata-ajax-no-processing_ajax-'.$current_time.'.txt';
-        file_put_contents($file_path, $page);    
-        */    
+        #$current_time = date("Y-m-d")." T".date("H-i-s");
+        #$file_path = CACHE.'/pagedata-ajax-no-processing_ajax-'.$current_time.'.txt';
+        #file_put_contents($file_path, $page);    
     }
     
     // mode 2: display data into iframe
     // ajax call: dissplay data from imdb (no head)
     //testing code save page before send to browser
-    /*
-    $file_path = './cache/pagedataframe.txt';
-    file_put_contents($file_path, $page);
-    */
+    #$file_path = CACHE.'/pagedataframe.txt';
+    #file_put_contents($file_path, $page);
+    
     echo($page);
     exit();
 }
 
 // mode 0 or 1: prepare templates 
 tpl_page('imdbbrowser');
+
 //testing code save page before send to browser
-/*
-$file_path = './cache/'.date("Y-m-d")." T".date("H-i-s").' - pagedata-html-before-sent-to-browser.log';
-file_put_contents($file_path, $page);
- */
+#$file_path = CACHE.'/'.date("Y-m-d")." T".date("H-i-s").' - pagedata-html-before-sent-to-browser.log';
+#file_put_contents($file_path, $page);
+
 $smarty->assign('url', $url);
 
 if ($iframe <> 1)
