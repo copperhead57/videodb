@@ -41,4 +41,4 @@
 <script src="./javascript/trace-reload-button.js"></script>
 
 <!-- Shared spinner/navigation logic -->
-<script src="./javascript/trace.js"></script>
+<script src="./javascript/trace-spinner.js"></script>

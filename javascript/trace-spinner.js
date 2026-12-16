@@ -73,7 +73,7 @@ document.addEventListener("DOMContentLoaded", function () {
     //
     // Initial state
     //
-    spinner.style.display = "none"; // Start hidden
+    // spinner.style.display = "none"; // Start hidden
 
     //
     // When iframe loads: hide spinner + attach hooks
