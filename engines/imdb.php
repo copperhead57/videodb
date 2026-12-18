@@ -251,53 +251,52 @@ function imdbData($imdbID)
     // add encoding
     $data['encoding'] = $resp['encoding'];
 
-    // Check if it is a TV series episode
-    if (preg_match('/<title>.+?\(TV (Episode|Series|Mini-Series).*?<\/title>/si', $resp['data'])) {
-        $data['istv'] = 1;
+    // Get IMDb title information
+    $page = $json_data['props']['pageProps'] ?? [];
+    $titleData = $page['aboveTheFoldData'] ?? [];
+    $titleType = $titleData['titleType'] ?? [];
 
-        # find id of Series
-        preg_match('/<meta property="imdb:pageConst" content="tt(\d+)"\/>/si', $resp['data'], $ary);
-        $data['tvseries_id'] = trim($ary[1]);
+    // Check if TV Series or TV Episode
+    $data['istv'] = (!empty($titleType['isSeries']) ||
+                     !empty($titleType['isEpisode'])
+                    ) ? 1 : 0;
+
+    // Initialise
+    $data['tvseries_id'] = '';
+    $data['title'] = '';
+    $data['subtitle'] = '';
+    $data['year'] = $titleData['releaseYear']['year'] ?? '';
+
+    if (!empty($titleType['isEpisode'])) 
+    {
+        // TV Episode
+        $data['title'] = $titleData['series']['series']['titleText']['text'] ?? '';
+        $data['subtitle'] = $titleData['titleText']['text'] ?? '';
+
+        // Parent series ID
+        $seriesId = $titleData['series']['series']['id'] ?? '';
+        $data['tvseries_id'] = preg_replace('/^tt/', '', $seriesId);
+    } 
+    else 
+    {
+        // TV Series or Movie
+        $fullTitle = trim($titleData['titleText']['text'] ?? '');
+        // Split title and subtitle
+        $parts = explode(' - ', $fullTitle, 2);
+        if (count($parts) === 1) 
+        {
+            $parts = explode(': ', $fullTitle, 2);
+        }
+        $data['title'] = trim($parts[0]);
+        $data['subtitle'] = trim($parts[1] ?? '');
+        if (!empty($titleType['isSeries'])) 
+        {
+            $data['tvseries_id'] = preg_replace('/^tt/', '', $imdbid);
+        }
     }
 
-    // Titles and Year
-    // See for different formats. https://contribute.imdb.com/updates/guide/title_formats
-    if ($data['istv']) {
-        # TV Episode
-        if (preg_match('/<title>"(.+?)"\s+(.+?)\(TV Episode (\d{4})\) - IMDb<\/title>/si', $resp['data'], $ary)) {
-
-            $data['title']    = trim($ary[1]);
-            $data['subtitle'] = trim($ary[2]);
-            $data['year']     = $ary[3];
-
-        }
-        # TV Series / Mini-Series
-        else if (preg_match('/<title>(.+?)\(TV (?:Series|Mini-Series) (\d+).+?\) - IMDb<\/title>/si', $resp['data'], $ary)) {
-
-            list($t, $s) = explode(' - ', $ary[1], 2);
-            # no dash, lets try colon
-            if ($s == false) {
-                list($t, $s) = explode(': ', $ary[1], 2);
-            }
-            $data['title']    = trim($t);
-            $data['subtitle'] = trim($s);
-            $data['year']     = trim($ary[2]);
-        }
-    } else {
-        preg_match('/<title>(.+?)\(.*?(\d+)\).+?<\/title>/si', $resp['data'], $ary);
-        $data['year'] = trim($ary[2]);
-        # split title - subtitle
-        list($t, $s) = explode(' - ', $ary[1], 2);
-        # no dash, lets try colon
-        if ($s == false) {
-            list($t, $s) = explode(': ', $ary[1], 2);
-        }
-        $data['title'] = trim($t);
-        $data['subtitle'] = trim($s);
-    }
-    # orig. title
-    preg_match('/<div class="originalTitle">(.+?)<span class="description"> \(original title\)<\/span><\/div>/si', $resp['data'], $ary);
-    $data['origtitle'] = trim($ary[1]);
+    // original title
+    $data['orgtitle'] = trim($titleData['originalTitleText']['text'] ?? '');
 
     // Cover URL
     $data['coverurl'] = imdbGetCoverURL($resp['data'], $json_data);
