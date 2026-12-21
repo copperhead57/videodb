@@ -27,11 +27,7 @@
                         {if !empty($md5)} {$md5}{/if}
                     </td>
                     <td align="right">
-                        <form action="trace.php" method="get" style="margin:0; padding:0;">
-                            <input type="hidden" name="videodburl" value="{$url}"/>
-                            <input type="hidden" name="videodbreload" value="1"/>
-                            <input type="submit" value="Reload" class="button"/>
-                        </form>
+                        <a href="trace.php?iframe=1&videodburl={$url}&videodbreload=1" class="button submit">Reload</a>
                     </td>
                 </tr>
             </table>
@@ -54,37 +50,8 @@
 
 <br>
 
-<!-- URL Sync Script -->
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const iframe = document.getElementById("inlineFrameIMDB");
-
-        const openBtn = document.querySelector("a[target='_blank']");
-        const reloadForm = document.querySelector("form[action='trace.php']");
-        const reloadInput = reloadForm.querySelector("input[name='videodburl']");
-
-        function updateButtons() {
-            try {
-                const fullUrl = iframe.contentWindow.location.href;
-
-                const match = fullUrl.match(/videodburl=([^&]+)/);
-                if (!match) return;
-
-                const imdbUrl = decodeURIComponent(match[1]);
-
-                openBtn.href = imdbUrl;
-                openBtn.textContent = imdbUrl;
-
-                reloadInput.value = imdbUrl;
-
-            } catch (e) {
-                // IMDb cross-origin → ignore
-            }
-        }
-
-        iframe.addEventListener("load", updateButtons);
-    });
-</script>
+<!-- SCRIPT 1: Sync "Open in Browser" + Reload button -->
+<script src="./javascript/trace-reload-button.js"></script>
 
 <!-- Shared spinner/navigation logic -->
-<script src="./javascript/trace.js"></script>
+<script src="./javascript/trace-spinner.js"></script>
