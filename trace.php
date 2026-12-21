@@ -23,7 +23,7 @@ $striptags  = array('iframe','object','embed','ads','html','head','body','!DOCTY
  */
 $iframe = req_int('iframe');
 $videodburl = req_string('videodburl'); // #18
-$videodbreload = req_int('videodbreload');
+$videodbreload = (int) req_int('videodbreload');
 
 /**
  * Figures out which part of a given URI is server and path
@@ -329,69 +329,67 @@ function fixup_HTML($html)
 
 function request($urlonly=false)
 {
-	global $urlid, $url;
-	
-	// get or post?
-	$pass = ($_POST) ? $_POST : $_GET;
-        $request = '';
-	// don't use $_REQUEST or cookies will screw up the query	
-	foreach ($pass as $key => $value) 
+    global $urlid, $url, $videodbreload;
+
+    // get or post?
+    $pass = ($_POST) ? $_POST : $_GET;
+    $request = '';
+    // don't use $_REQUEST or cookies will screw up the query	
+    foreach ($pass as $key => $value) 
     {
-		switch ($key) 
+        switch ($key) 
         {
-			case $urlid:
-				$url = html_entity_decode(urldecode($value));
-				break;				
-			case session_name():
-			case 'videodbreload':
-			case 'iframe':
-				break;
-//                        case 'q':	
-//                            $url = 'http://www.imdb.com/find';  // quick fix for search 
-			default:
-				if ($request) $request .= "&";
-				$request .= "$key=$value";
-		}
-	}
+            case $urlid:
+                    $url = html_entity_decode(urldecode($value));
+                    break;				
+            case session_name():
+            case 'videodbreload':
+            case 'iframe':
+                    break;
+//            case 'q':	
+//                 $url = 'http://www.imdb.com/find';  // quick fix for search 
+            default:
+                    if ($request) $request .= "&";
+                    $request .= "$key=$value";
+        }
+    }
 
-	// going directly to trace.php without options?
-	if (!$url) $url = 'http://www.imdb.com';
+    // going directly to trace.php without options?
+    if (!$url) $url = 'http://www.imdb.com';
 
-	// remove session identifier before request is sent or caching will not work
-	$url = preg_replace("/&".SID."$/", "", $url);
-	// workaround for fishy IMDB URLs
-	$url = preg_replace("/\&amp;/", "&", $url);
+    // remove session identifier before request is sent or caching will not work
+    $url = preg_replace("/&".SID."$/", "", $url);
+    // workaround for fishy IMDB URLs
+    $url = preg_replace("/\&amp;/", "&", $url);
 
-	// don't fetch, just find target
-	if ($urlonly) return($url);
+    // don't fetch, just find target
+    if ($urlonly) return($url);
 
-	// append request parameters
-        $post = "";
-        if ($_POST) {
-		$post = $request;
-	} elseif ($request) {
-            if (preg_match("#\?#",$url,$matches))
-            {
-                $url .= "&".$request;
-            }
-            else
-            {
-		$url .= "?".$request;
-            }
-	}
+    // append request parameters
+    $post = "";
+    if ($_POST) {
+            $post = $request;
+    } elseif ($request) {
+        if (preg_match("#\?#",$url,$matches))
+        {
+            $url .= "&".$request;
+        }
+        else
+        {
+            $url .= "?".$request;
+        }
+    }
 
     // encode possible spaces, use %20 instead of +
-	$url = preg_replace('/ /','%20', $url);
+    // not for find as spaces in find string must remain as spaces
+    if (strpos($url, '/find?') === false)
+    {
+        $url = str_replace(' ', '%20', $url);
+    }
 
-     $dbreload = "";
-     if (isset($_GET['videodbreload']))
-     {
-         $dbreload = $_GET['videodbreload'];
-     }
-     
-    $response = httpClient($url, $dbreload != 'Y', array('post' => $post));
+    $response = httpClient($url, $videodbreload != 1, array('post' => $post));
 
-	// url after redirect
+    // url after redirect
     get_base($response['url']);
 
     if ($response['success'] != true)
@@ -495,7 +493,7 @@ function fixup_javascript($html)
         // for lnkstop  links
         if (strpos($js_file_data, 'defaultMessage:"Cast & crew"') !== false) 
         {
-            $js_file_data = replace_javascript_lnkstop  ($js_file_data);
+            $js_file_data = replace_javascript_lnkstop  ($js_file_data, $html);
             $partfilename .= '-lnkstop';
         }    
 
@@ -513,6 +511,14 @@ function fixup_javascript($html)
         {
             list($js_file_data, $html) = replace_javascript_srchlist  ($js_file_data, $html);
             $partfilename .= '-srchlist';
+        }
+
+        // for search result page
+        $pattern = '#createElement\(.,\{href:#';
+        if (preg_match($pattern, $js_file_data, $matches) )
+        {
+            list($js_file_data, $html) = replace_javascript_srchlistMain  ($js_file_data, $html);
+            $partfilename .= '-srchlistMain';
         }
         
         // for bodylnks
@@ -966,98 +972,166 @@ function replace_javascript_srchlist ($js_file_data, $html)
                                                         {return $matches[0]."'?$iframe_val&videodburl=https://www.imdb.com'+";
                                                         }, $js_file_data);
     }
-    // add add title and show title for all except episodes
+
+    return array($js_file_data,$html);
+}
+
+/**
+ * @param   string  $js_file_data  imdb supplied javascript
+ * @param   string  $html          html data        
+ * @return  string  $js_file_data   amended javascript and html.
+ * @return  string  $html            amended  html.
+ */
+function replace_javascript_srchlistMain ($js_file_data, $html)
+{        
+    global $iframe, $debug_trace, $trace_dirs;
+    
+    $url = getScheme().'://'.$_SERVER['HTTP_HOST'].$_SERVER['PHP_SELF'];
+    $iframe_val = '';
+    if ($iframe) 
+    {
+        $iframe_val = "&iframe=".$iframe;
+    }   
+    
+    // 
+    // add add title and show title
     // add variables to data blob
-    if ($debug_trace)
-    {     
-        preg_match('#(\<script id\="__NEXT_DATA__".*?\>)(.*?)(\<\/script\>)#',$html,$matches); // for debugging
-        file_put_contents($trace_dirs['srchlst'].'allBefore.json', $matches[2]);  // for debugging
-    }
-
-    unset($matches);
-    preg_match('#(\<script id\="__NEXT_DATA__".*?)("titleResults"\:\{"results"\:.*?)(,"companyResults"\:)#',$html,$matches);
-
-    if ($debug_trace)
-    { 
-        file_put_contents($trace_dirs['srchlst'].'part.json', $matches[2]);  // for debugging
-    }
-    // Decode the JSON file - add { for syntax
-    $title_data = json_decode("{".$matches[2]."}",true);
-    $x = 0;
-    foreach ($title_data['titleResults']['results'] as $object) 
+    if (preg_match('#(\<script id\="__NEXT_DATA__".*?\>)(.*?)(\<\/script\>)#',$html,$matches))
     {
-            $imdb_id = filter_var($object['id'], FILTER_SANITIZE_NUMBER_INT);
-            $title_data['titleResults']['results'][$x]['imdbid'] = $imdb_id;
-        
-        $title_data['titleResults']['results'][$x]['videodbid'] = 0;
-         if (is_known_item('imdb:'.$imdb_id, $sp_id, $sp_diskid))
+        if ($debug_trace)
+        {     
+            preg_match('#(\<script id\="__NEXT_DATA__".*?\>)(.*?)(\<\/script\>)#',$html,$matches); // for debugging
+            file_put_contents($trace_dirs['srchlst'].'allBefore.json', $matches[2]);  // for debugging
+        }
+
+        unset($matches);
+        preg_match('#(\<script id\="__NEXT_DATA__".*?)("titleResults"\:\{"results"\:.*?)(,"companyResults"\:)#',$html,$matches);
+
+        if ($debug_trace)
+        { 
+            file_put_contents($trace_dirs['srchlst'].'part.json', $matches[2]);  // for debugging
+        }
+        // Decode the JSON file - add { for syntax
+        $title_data = json_decode("{".$matches[2]."}",true);
+        $x = 0;
+        foreach ($title_data['titleResults']['results'] as $object) 
         {
-            $diskid = "";
-            if ($sp_diskid <> "no_diskid") 
+                $imdb_id = filter_var($object['index'], FILTER_SANITIZE_NUMBER_INT);
+                $title_data['titleResults']['results'][$x]['imdbid'] = $imdb_id;
+
+            $title_data['titleResults']['results'][$x]['videodbid'] = 0;
+             if (is_known_item('imdb:'.$imdb_id, $sp_id, $sp_diskid))
             {
-                $diskid = " (Diskid:".$sp_diskid.")";
+                $diskid = "";
+                if ($sp_diskid <> "no_diskid") 
+                {
+                    $diskid = " (Diskid:".$sp_diskid.")";
+                }
+                // add videodb id and diskid to html json
+                $title_data['titleResults']['results'][$x]['videodbid'] = $sp_id;
+                $title_data['titleResults']['results'][$x]['videodbdiskid'] = $diskid;
+            } 
+            $x = $x +1;     
+        }
+        $title_data_new = json_encode($title_data, JSON_UNESCAPED_SLASHES );
+        // strip out added delimiters '{' '}' added in earlier
+        $title_data_new = substr($title_data_new, 1, -1);
+
+        if ($debug_trace)
+        { 
+            file_put_contents($trace_dirs['srchlst'].'new_encoded.json', $title_data_new);   // for debugging
+            file_put_contents($trace_dirs['srchlst'].'new_js.js', $matches[1].$title_data_new.$matches[3]);   // for debugging
+        }
+        //update htlm with added ids in amended json
+        $html = preg_replace('#(\<script id\="__NEXT_DATA__".*?)("titleResults"\:\{"results"\:.*?)(,"companyResults"\:)#',
+                             $matches[1].$title_data_new.$matches[3],
+                             $html);
+
+        if ($debug_trace)
+        { 
+            preg_match('#(\<script id\="__NEXT_DATA__".*?\>)(.*?)(\<\/script\>)#',$html,$matches); // for debugging
+            file_put_contents($trace_dirs['srchlst'].'allAfter.json', $matches[2]);  // for debugging
+        }
+        
+        // add inserts to js
+        //BaseTitle=e=>{let{baseColor:
+        $p = '#BaseTitle=.=\>\{.*?BaseTitle#';
+        if(preg_match($p, $js_file_data, $m))
+        {
+            $jsblock = $m[0];
+            // js block for amending title link
+            $p1 = '#(.)(\.createElement\(.,\{href:)#';
+            if (preg_match($p1, $jsblock, $m1))
+            {
+                $react = $m1[1];
+                $p2 = '#(createElement\(.,\{href:)(.)#';
+                if (preg_match($p2, $jsblock, $m2))
+                {
+                    $jsTitleblock = $m2[1];
+                    $jsTitleVar  = $m2[2];
+                    $replaceText = $jsTitleblock.'"trace.php?'.$iframe_val.'&videodburl=https://www.imdb.com"'.'+'.$jsTitleVar;
+                    $jsblock = preg_replace($p2,$replaceText, $jsblock);
+                    
+                    // add in tthe insertions for add and show
+                    $p3 = '#(\}\)\)\))(\)\))#';
+                    if (preg_match($p3,$jsblock,$m3))
+                    {
+                        $p3_part1 = $m3[1];
+                        $p3_part2 = $m3[2];
+                        $addStrg = <<<'JScode'
+                                        typeof {{TITLEVAR}} === "string" &&
+                                        {{TITLEVAR}}.includes("/title/") &&
+                                        myTitleData &&
+                                        {{REACT}}.createElement("a", {
+                                            href: 'edit.php?save=1&lookup=2&imdbID=imdb:' + myTitleData.imdbid,
+                                            target: "_blank",
+                                            rel: "noopener noreferrer",
+                                            style: {marginLeft: "15px", color: "green"}
+                                        }, "Add Title"),
+                                   JScode;
+
+                        $showStrg = <<<'JSCode'
+                                        typeof {{TITLEVAR}} === "string" &&
+                                        {{TITLEVAR}}.includes("/title/") &&
+                                        myTitleData &&
+                                        myTitleData.videodbid != 0 &&
+                                        {{REACT}}.createElement("a", {
+                                            href: 'show.php?id=' +  myTitleData.videodbid,
+                                            target: "_blank",
+                                            rel: "noopener noreferrer",
+                                            style: {marginLeft: "15px", color: "green"}
+                                        }, "Show Title " + myTitleData.videodbdiskid)
+                                    JSCode;
+
+                        $variables = ['{{TITLEVAR}}' => $jsTitleVar,
+                                      '{{REACT}}'    => $react
+                                     ];
+
+                        $add = strtr($addStrg, $variables);
+                        $show = strtr($showStrg, $variables);
+
+                        $replaceText = $p3_part1.",".$add.$show.$p3_part2;
+                        $jsblock = preg_replace($p3,$replaceText, $jsblock);
+
+                        $nextDataStrg = <<<'JScode'
+                                            const myImdbId = {{TITLEVAR}}?.match(/\/title\/(tt\d+)/)?.[1];
+                                            const myTitleData = window.__NEXT_DATA__?.props?.pageProps?.titleResults?.results
+                                                ?.find(item => item.index === myImdbId);
+                                        JScode;
+
+                        $nextData = strtr($nextDataStrg, $variables);
+
+                        $p4 = '#return\s+' . preg_quote($react, '#') . '\.createElement\("div"#';
+                        $replaceText = $nextData . '$0';
+                        $jsblock = preg_replace($p4,$replaceText,$jsblock);
+
+                        $js_file_data = preg_replace($p,$jsblock, $js_file_data);
+                    }
+                }
             }
-            // add videodb id and diskid to html json
-            $title_data['titleResults']['results'][$x]['videodbid'] = $sp_id;
-            $title_data['titleResults']['results'][$x]['videodbdiskid'] = $diskid;
-        } 
-        $x = $x +1;     
+        }
     }
-    $title_data_new = json_encode($title_data, JSON_UNESCAPED_SLASHES );
-    // strip out added delimiters '{' '}' added in earlier
-    $title_data_new = substr($title_data_new, 1, -1);
-    
-    if ($debug_trace)
-    { 
-        file_put_contents($trace_dirs['srchlst'].'new_encoded.json', $title_data_new);   // for debugging
-        file_put_contents($trace_dirs['srchlst'].'new_js.js', $matches[1].$title_data_new.$matches[3]);   // for debugging
-    }
-    //update htlm with added ids in amended json
-    $html = preg_replace('#(\<script id\="__NEXT_DATA__".*?)("titleResults"\:\{"results"\:.*?)(,"companyResults"\:)#',
-                         $matches[1].$title_data_new.$matches[3],
-                         $html);
-    
-    if ($debug_trace)
-    { 
-        preg_match('#(\<script id\="__NEXT_DATA__".*?\>)(.*?)(\<\/script\>)#',$html,$matches); // for debugging
-        file_put_contents($trace_dirs['srchlst'].'allAfter.json', $matches[2]);  // for debugging
-    }
-
-    // assign my fields to a var
-    // let{id:t,titleNameText:a,hasSearchType:i,index:r,
-    $pattern = '#(let{)(id:.,titleNameText:.,)#';
-    unset($matches);
-    if (preg_match($pattern, $js_file_data, $matches))
-    {
-        $js_file_data = preg_replace($pattern,
-                                     $matches[1]."imdbid:imdbid,videodbid:videodbid,videodbdiskid:videodbdiskid,".$matches[2],
-                                     $js_file_data);
-    }
-
-    // get place to insert js data
-    // pattern for all except episodes
-    //return n&&T.push({text:n}),l&&T.push({text:l}),(0,s.jsx)(c.MetaDataListSummaryItem
-    //1111111111111111111111111111112222222233333344455555555555555555555555555555555555               
-    //            code to insert    XXXXXXXXXXXXXXXX  
-    // pattern for episodes
-    //text:e.join(".")}),l&&T.push({text:l}),(0,s.jsx)(c.MetaDataListSummaryItem,
-    //111111111111111111111122222222333333444555555555555555555555555555555555555 
-    $pattern = '#(return .&&..push\({text:.}\),.&&'
-                . '|'
-                . 'text:..join\("."\)}\),.&&)'
-              . '(..push\({)'
-              . '(text:.)'
-              . '(}\),)'
-              . '(\(.,..jsx\)\(..MetaDataListSummaryItem)#';
-    unset($matches);
-    preg_match($pattern,$js_file_data,$matches);
-    $add = $matches[2]."text:'Add Title',href:'edit.php?save=1&lookup=2&imdbID=imdb:'+imdbid}),";
-    $show = "videodbid != 0 &&".$matches[2]."text:'Show Title '+videodbdiskid,href:'show.php?id='+videodbid}),";
-
-    $js_file_data = preg_replace_callback($pattern, function ($matches) use($add, $show)
-                                                    {return $matches[1].$matches[2].$matches[3].$matches[4].$add.$show.$matches[5];
-                                                    }, $js_file_data);
-
+      
     return array($js_file_data,$html);
 }
 
@@ -1221,7 +1295,7 @@ function replace_javascript_episodelist ($js_file_data, $html)
  * @param   string  $js_file_data   imdb supplied javascript
  * @return  string  $js_file_data   amended javascript
  */
-function replace_javascript_lnkstop ($js_file_data)
+function replace_javascript_lnkstop ($js_file_data, $html)
 {
     global $iframe;
     // allow for iframe templates
@@ -1247,7 +1321,7 @@ function replace_javascript_lnkstop ($js_file_data)
         $js_file_data = preg_replace($pattern,
                                      $matches[0]."'"."?$iframe_val&videodburl=https://www.imdb.com"."'"."+",
                                      $js_file_data);
-    } 
+    }
    
     // prevoius and next cevrons around all episodes
     //previousEpisode?.id,p=u?
@@ -1342,18 +1416,43 @@ function replace_javascript_lnkstop ($js_file_data)
                                      $js_file_data);
     }
     
-    // back button of episode list page
-    // let{text:t,routeArgs:i,routeConfig:s,routeQuery:n,...o}=e,
-    // 1111111111111111111111111111111111123333333333333333333333
-    $pattern = '#(let{text:.*?,routeArgs:.*?,routeConfig:)(.*?)(,routeQuery:.*?=.*?,)#';
+    // back button of episode list page others (fullcredits, triva, faq etc)
+    //preIcon:"arrow-left",href: T,
+    $pattern = '#(preIcon:"arrow\-left",href:)(.*?)(\,)#';
     unset($matches);
     if (preg_match($pattern, $js_file_data, $matches))
     {
-        $js_file_data = preg_replace($pattern,
-                                     $matches[1].'My_'.$matches[2].$matches[3].$matches[2].'="?'.$iframe_val.'&videodburl=https://www.imdb.com"+My_'.$matches[2].',',
-                                     $js_file_data);
-      }
-  
+        $jsPreIcon = $matches[1];
+        $jsVar1 = $matches[2];
+        $jsTail = $matches[3];
+        
+        // get back link from html returned
+        // native from imdb
+        // data-testid="back-button" href="/title/tt0076987/?ref_=ttep_ov_bk"> 
+        // after fixup_html
+        // data-testid="back-button" href="http://?????/?????/videodb/trace.php?videodburl=https%3A%2F%2Fwww.imdb.com%2Ftitle%2Ftt0076987%2F%3Fref_%3Dttep_ov_bk&iframe=2">"
+        $pattern_html = '#(data-testid="back-button" href=")(.*?)("\>)#';
+        unset($matches);
+        if (preg_match($pattern_html, $html, $matches))
+        {
+            $parsedUrl = parse_url($matches[2]);
+            $parsedUrl_path  = $parsedUrl['path']  ?? '';
+            $parsedUrl_query = $parsedUrl['query'] ?? '';
+
+            if ($parsedUrl_path !== "" and $parsedUrl_query !== "")
+            {
+                $replaceText = $jsPreIcon . 
+                               '"'.$parsedUrl_path.'?'.$parsedUrl_query.'"' .
+                               $jsTail;
+                $js_file_data = preg_replace($pattern,
+                                             $replaceText,
+                                             $js_file_data
+                                            );    
+            }
+
+        }
+    }
+    
     //photo link on episode list to main page
     //loading:"eager"},dynamicWidth:!0,href:$?z({tconst:Z,refSuffix:v.C.POSTER}):q({nconst:Z,refSuffix:v.C.POSTER}),
     $pattern = '#(loading:.*?,href:\$\?)(.*?\({tconst:.*?POSTER}\):)(.*?\({nconst.*?POSTER}\),)#';
@@ -1375,10 +1474,14 @@ function replace_javascript_lnkstop ($js_file_data)
     if (preg_match($pattern, $js_file_data, $matches))
     {
         $js_file_data = preg_replace($pattern,
-                                     $matches[0]."'"."?$iframe_val&videodburl=https://www.imdb.com"."'"."+",
+                                     $matches[0].
+                                     "'".
+                                     "?$iframe_val&videodburl=https://www.imdb.com".
+                                     "'".
+                                     "+",
                                      $js_file_data);
-    }      
-      
+    }
+         
     return ($js_file_data);
 }
 
@@ -1435,10 +1538,8 @@ else
     $page = request();
     
     //testing code page from call to imdb
-    /*
-    $file_path = './cache/'.date("Y-m-d")." T".date("H-i-s").' - pagedata-html-before-processing.log';
-    file_put_contents($file_path, $page);
-    */
+    #$file_path = CACHE.'/' .date("Y-m-d")." T".date("H-i-s").' - pagedata-html-from-web.log';
+    #file_put_contents($file_path, $page);
     
     $fetchtime = time() - $fetchtime;
 
@@ -1451,13 +1552,16 @@ else
 
     // convert HTML for output
     $page = fixup_HTML($page);
+    
+    //testing code page after our processing
+    #$file_path = CACHE.'/'.date("Y-m-d")." T".date("H-i-s").' - pagedata-html-after-htmlprocessing.log';
+    #file_put_contents($file_path, $page);
+    
     $page = fixup_javascript($page);
     
     //testing code page after our processing
-    /*
-    $file_path = './cache/'.date("Y-m-d")." T".date("H-i-s").' - pagedata-html-after-processing.log';
-    file_put_contents($file_path, $page)
-    */
+    #$file_path = CACHE.'/'.date("Y-m-d")." T".date("H-i-s").' - pagedata-html-after-javascriptprocessing.log';
+    #file_put_contents($file_path, $page);
 }
 
 if (!empty($videodburl))
@@ -1472,54 +1576,45 @@ if ($iframe == 2 || !empty($matches_ajax) || !empty($matches_json) || !empty($ma
     if ($matches_json)
     {
         //testing code
-        /*
-        $file_path = './cache/pagedata-json-before-processing.txt';
-        file_put_contents($file_path, $page);
-        */
+        #$file_path = CACHE.'/pagedata-json-before-processing.txt';
+        #file_put_contents($file_path, $page);
         
         $page = fixup_json($page);
 
         //testing code page after json amended
-        /*
-        $file_path = './cache/pagedata-json-after-processing.txt';
-        file_put_contents($file_path, $page);
-        */
+        #$file_path = CACHE.'/pagedata-json-after-processing.txt';
+        #file_put_contents($file_path, $page);
     }
     elseif ($matches_json_1)
     {
-        /*
-        $current_time = date("Y-m-d")." T".date("H-i-s");  
-        $file_path = './cache/pagedata-json_1-no-processing_json-'.$current_time.'.txt';
-        file_put_contents($file_path, $page);  
-        */      
+        #$current_time = date("Y-m-d")." T".date("H-i-s");  
+        #$file_path = CACHE.'/pagedata-json_1-no-processing_json-'.$current_time.'.txt';
+        #file_put_contents($file_path, $page);  
     }
     elseif ($matches_ajax)
     {
-        /*
-        $current_time = date("Y-m-d")." T".date("H-i-s");
-        $file_path = './cache/pagedata-ajax-no-processing_ajax-'.$current_time.'.txt';
-        file_put_contents($file_path, $page);    
-        */    
+        #$current_time = date("Y-m-d")." T".date("H-i-s");
+        #$file_path = CACHE.'/pagedata-ajax-no-processing_ajax-'.$current_time.'.txt';
+        #file_put_contents($file_path, $page);    
     }
     
     // mode 2: display data into iframe
     // ajax call: dissplay data from imdb (no head)
     //testing code save page before send to browser
-    /*
-    $file_path = './cache/pagedataframe.txt';
-    file_put_contents($file_path, $page);
-    */
+    #$file_path = CACHE.'/pagedataframe.txt';
+    #file_put_contents($file_path, $page);
+    
     echo($page);
     exit();
 }
 
 // mode 0 or 1: prepare templates 
 tpl_page('imdbbrowser');
+
 //testing code save page before send to browser
-/*
-$file_path = './cache/'.date("Y-m-d")." T".date("H-i-s").' - pagedata-html-before-sent-to-browser.log';
-file_put_contents($file_path, $page);
- */
+#$file_path = CACHE.'/'.date("Y-m-d")." T".date("H-i-s").' - pagedata-html-before-sent-to-browser.log';
+#file_put_contents($file_path, $page);
+
 $smarty->assign('url', $url);
 
 if ($iframe <> 1)

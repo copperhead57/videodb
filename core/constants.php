@@ -15,6 +15,7 @@ define('CONFIG_FILE', './config.inc.php');
 define('VERSION', '4.1.0');
 
 define('LOG_FILE', 'debug.log');
+define('LOG_PW_FILE', 'debug_pw.log');
 
 // User Permission bit masks
 define('PERM_ADMIN', 1);
