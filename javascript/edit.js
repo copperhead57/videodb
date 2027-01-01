@@ -15,7 +15,7 @@ function lookupData(title)
 
 function lookupImage(title)
 {
-	var win	= open('lookup.php?find=' + encodeURIComponent(title) + '&searchtype=image&engine=google', 'lookup',
+	var win	= open('lookup.php?find=' + encodeURIComponent(title) + '&searchtype=image&engine=watchmode', 'lookup',
 		       'width=450,height=500,menubar=no,resizable=yes,scrollbars=yes,status=yes,toolbar=no');
 	win.focus();
 }

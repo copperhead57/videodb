@@ -20,9 +20,9 @@ $sql    = '';
 $res    = runSQL("SHOW VARIABLES LIKE 'character_set_database'", $dbh, true);
 $enc    = strtoupper($res[0]['Value']);
 
-if ($enc !== 'UTF8')
+if (!in_array($enc, ['UTF8', 'UTF8MB3'], true))
 {
-    $sql    = "ALTER DATABASE CHARACTER SET UTF8;";
+    $sql = "ALTER DATABASE CHARACTER SET UTF8;";
 }
 
 $tables = array('actors', 'cache', 'config', 'genres', 'lent', 'mediatypes', 'permissions', 
@@ -35,10 +35,13 @@ foreach ($tables as $table)
     #
     #           alternative approach:
     #           SELECT TABLE_COLLATION FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'videodb'
-    $res    = runSQL("SHOW TABLE STATUS WHERE name = '".$table."'", $dbh, true);
-    $enc    = $res[0]['Collation'];
+    $res = runSQL("SHOW TABLE STATUS WHERE name = '".$table."'", $dbh, true);
+    $enc = $res[0]['Collation'];
 
-    if (!preg_match('/UTF8/i', $enc)) $sql .= "\nALTER TABLE ".$table." CONVERT TO CHARACTER SET UTF8;";
+    if (!preg_match('/UTF8/i', $enc)) 
+    {        
+        $sql .= "\nALTER TABLE ".$table." CONVERT TO CHARACTER SET UTF8;";
+    }
 }
 
 if ($sql)

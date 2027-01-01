@@ -38,14 +38,14 @@ $SETUP_USER   = array('language', 'mediadefault', 'langdefault', 'acclangbrowser
  */
 function setup_mkOptions($isprofile = false)
 {
-	global $config, $lang;
+    global $config, $lang;
 
     // built list of setup options
-	$setup = array();
+    $setup = array();
     
     // isprofile, name, type (text|boolean|dropdown|special|link), data, set, helphl, helptxt
     $setup[] = setup_addSection('opt_general');
-	$setup[] = setup_addOption($isprofile, 'language', 'dropdown', setup_getLanguages(), null, $lang['help_langn'], $lang['help_lang']);
+    $setup[] = setup_addOption($isprofile, 'language', 'dropdown', setup_getLanguages(), null, $lang['help_langn'], $lang['help_lang']);
     $option  = setup_addOption($isprofile, 'template', 'dropdown', setup_getTemplates($thumbs));
     $option['thumbs'] = $thumbs;
     $setup[] = $option;
@@ -84,6 +84,11 @@ function setup_mkOptions($isprofile = false)
         if (array_key_exists('help_engine' . $engine, $lang)) {$helptext .= ' ' . $lang['help_engine' . $engine];}
         if (!array_key_exists('stable', $meta) || $meta['stable'] == 0) {$helptext .= ' ' . $lang['help_engexperimental'];}
 
+        if ($engine !== 'imdb' && $engine !== 'watchmode') 
+        {
+            $helptext .= ' ' . $lang['help_engnotmaintained'];
+        }
+        
         $setup[] = setup_addOption($isprofile, 'engine'.$engine, 'boolean', null, $enabled, $title, $helptext);
 
         // add engine-specific options
@@ -92,13 +97,17 @@ function setup_mkOptions($isprofile = false)
             foreach ($meta['config'] as $setting)
             {
                 // NOTE: check setup_additionalSettings if you change the option naming
-                if (is_array($setting['values']))
+                if (isset($setting['values']) && is_array($setting['values']))
+                {    
                     $setup[] = setup_addOption($isprofile, $engine.$setting['opt'], 
-                        'dropdown', $setting['values'], null, $setting['name'], $setting['desc']);
-                else
-                    $setup[] = setup_addOption($isprofile, $engine.$setting['opt'], 
-                        'text', null, null, $setting['name'], $setting['desc']);
+                                               'dropdown', $setting['values'], null, $setting['name'], $setting['desc']);
                 }
+                else
+                {    
+                    $setup[] = setup_addOption($isprofile, $engine.$setting['opt'], 
+                                               'text', null, null, $setting['name'], $setting['desc']);
+                }
+            }
         }
     }
 
@@ -176,18 +185,18 @@ function setup_addSection($section)
 function setup_addOption($isprofile, $name, $type, 
                          $data='', $set=NULL, $hl=NULL, $help=NULL)
 {
-	global $config, $lang;
+    global $config, $lang;
     global $SETUP_USER;
 
     // user-specific setting?
     $isuser = in_array($name, $SETUP_USER);
     
-	if ($isprofile and !$isuser) return;
+    if ($isprofile and !$isuser) {return;}
 
-	$option['isuser']   = $isuser;
-	$option['name']     = $name;
-	$option['type']     = $type;
-	$option['data']     = $data;
+    $option['isuser']   = $isuser;
+    $option['name']     = $name;
+    $option['type']     = $type;
+    $option['data']     = $data;
     
     $option['set']  = ($set)  ? $set  : $config[$name];
     $option['hl']   = ($hl)   ? $hl   : $lang['help_'.$name.'n'];
@@ -308,7 +317,7 @@ function setup_getEngines($engines_ary)
 	
 	foreach ($engines_ary as $engine => $meta)
     {
-        if (engine_get_capability($engine, 'movie')) $engines[$engine] = $meta['name'];
+        if (engine_get_capability($engine, 'movie')) {$engines[$engine] = $meta['name'];}
     }
     
     return $engines;

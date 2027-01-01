@@ -205,8 +205,7 @@ REPLACE INTO `config` (opt, value) VALUES ('enginedefault', 'imdb');
 REPLACE INTO `config` (opt, value) VALUES ('engineimdb', 1);
 REPLACE INTO `config` (opt, value) VALUES ('engineamazon', 1);
 REPLACE INTO `config` (opt, value) VALUES ('engineamazonaws', 1);
-REPLACE INTO `config` (opt, value) VALUES ('enginegoogle', 1);
-REPLACE INTO `config` (opt, value) VALUES ('engineyoutube', 1);
+REPLACE INTO `config` (opt, value) VALUES ('engineawatchmode', 1);
 
 # user permissions
 CREATE TABLE permissions (
@@ -230,4 +229,4 @@ INSERT IGNORE INTO users (id, name, passwd, permissions) VALUES (10000 ,'Guest',
 # core/constants.php when changing the database structure!
 #
 
-REPLACE INTO config (opt,value) VALUES ('dbversion', 41);
+REPLACE INTO config (opt,value) VALUES ('dbversion', 42);

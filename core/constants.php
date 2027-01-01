@@ -12,10 +12,11 @@
 
 // Config file
 define('CONFIG_FILE', './config.inc.php');
-define('VERSION', '4.1.0');
+define('VERSION', '4.2.0');
 
 define('LOG_FILE', 'debug.log');
 define('LOG_PW_FILE', 'debug_pw.log');
+define('LOG_SQL_FILE', 'debug_sql.log');
 
 // User Permission bit masks
 define('PERM_ADMIN', 1);
@@ -30,6 +31,12 @@ define('CACHE_IMG',    'img');
 define('CACHE_HTML',   'imdb');
 define('CACHE_THUMBS', 'thumbs');
 define('CACHE_LOCAL',  'local');   // local images for covers and actors
+
+// this is just to avoid php warnings when loaded from install.php
+if (empty($config)) 
+{
+    $config = ['db_prefix' => ''];
+}
 
 // Table names
 define('TBL_DATA',          $config['db_prefix'].'videodata');
@@ -64,14 +71,23 @@ define('DB_CHARSET', 'UTF8');
 define('DB_COLLATION', '');
 
 // Required database version
-define('DB_REQUIRED', 41);
+define('DB_REQUIRED', 42);
 
 /**
  * These used to be defined inside config.sample and therefore config.inc
  * Removed the need for them inside config.* but since their definition can still
  * be inside config.inc prefixed here with a check
  */
-if (!defined('TUMB_NO_SCALE')) define('TUMB_NO_SCALE', -1); // no scaling - use of thumbnails is disabled
-if (!defined('TUMB_REDUCE_ONLY')) define('TUMB_REDUCE_ONLY', 0); // reduce only - create thumbnails when requested image dimensions are smaller than original image
-if (!defined('TUMB_SCALE')) define('TUMB_SCALE', 1); // always scale - create thumbnails for all images (applies aliasing when scaling)
+if (!defined('TUMB_NO_SCALE')) 
+{
+    define('TUMB_NO_SCALE', -1); // no scaling - use of thumbnails is disabled
+}
+if (!defined('TUMB_REDUCE_ONLY')) 
+{
+    define('TUMB_REDUCE_ONLY', 0); // reduce only - create thumbnails when requested image dimensions are smaller than original image
+}
+if (!defined('TUMB_SCALE')) 
+{
+    define('TUMB_SCALE', 1); // always scale - create thumbnails for all images (applies aliasing when scaling)
+}
 

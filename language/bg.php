@@ -245,7 +245,6 @@ $lang['help_pagenon']        = "Брой на страница";
 $lang['help_engine']         = "Активирането на тази опция ще позволи на VideoDB да приема данни от %s.";
 $lang['help_defaultenginen'] = "Доставчик на информация по подразбиране";
 $lang['help_defaultengine']  = "Изберете откъде по подразбиране VideoDB ще приема данни.";
-$lang['help_enginegoogle']   = "Google поддържа търсене само на картинки.";
 $lang['help_engexperimental']= "<br/>Тази опция още е в процес на разработка и е възможно да не работи както се очаква.";
 
 $lang['help_showtoolsn']     = "Показвай инструментите";

@@ -222,7 +222,7 @@ function ofdbscraperData($id)
     // Original Title
     if (preg_match('/Originaltitel.*?<b>(.*?)</i', $resp['data'], $ary))
     {
-        $data['orgtitle'] .= trim($ary[1]);
+        $data['origtitle'] .= trim($ary[1]);
     }
 
     // Country

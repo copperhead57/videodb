@@ -44,7 +44,8 @@ function bindTitle()
                 document.edi.lookup1.checked= true;
 
                 // start image search
-                bindImageLookup();
+                // disabled as watchmode uses credits this code causes call automatically on load of edit page
+                // bindImageLookup();
 
                 new Ajax.Request('edit.php', {
                     parameters: {ajax_prefetch_id: li.id},
@@ -90,7 +91,7 @@ function bindImageLookup()
     if (!$F('title')) return;
     
     new Ajax.Request('lookup.php', {
-        parameters: {ajax_render: 1, searchtype: 'image', engine: 'google', find: $F('title')},
+        parameters: {ajax_render: 1, searchtype: 'image', engine: 'watchmode', find: $F('title')},
 
         onSuccess: function(transport, json) {
             if (json.count > 0) {

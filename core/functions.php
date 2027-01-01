@@ -377,7 +377,7 @@ function errorpage($title = 'An error occurred', $body = '', $stacktrace = false
     
     if ( $config['debug'] )
     {    
-        // this contains the message from img.php and google.php
+        // this contains the message from img.php and watchmode.php
         // when guzzle signals error exception initiated from browser which has already displayed data
         // the message is lost. 
         // writing to debug log file

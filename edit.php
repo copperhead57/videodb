@@ -414,6 +414,8 @@ if (empty($video[0]['owner_id']) && !empty($owner_id))
     $video[0]['owner_id'] = $owner_id;
 }
 
+$watchmode_enabled = (!empty($config['enginewatchmode']) && !empty($config['watchmode_apikey']));
+$smarty->assign('watchmode_enabled', $watchmode_enabled);
 
 // prepare templates
 tpl_page();

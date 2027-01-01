@@ -50,44 +50,48 @@
         <h4 class="subheader">{$lang.l_select}</h4>
 
         {if $searchtype == 'image'}
-		<ul class="small-block-grid-4">
-			{foreach item=match from=$imdbresults name="col"}
-			<li>
-				<a href="javascript:void(returnImage('{$match.coverurl}'))" title="Select">
-					<img src="{$match.imgsmall}" max-width="90" max-height="60" />
-				</a>
+            <ul class="small-block-grid-4">
+                    {foreach item=match from=$imdbresults name="col"}
+                    <li>
+                        {if $match.coverurl == "no url" }
+                            </br><strong style="color: red;">{$match.title}</strong>
+                        {else}
+                            <a href="javascript:void(returnImage('{$match.coverurl}'))" title="Select">
+                                    <img src="{$match.imgsmall}" max-width="90" max-height="60" />
+                            </a>
 
-				<div class="small">
-					{$match.title}
-				</div>
-			</li>
-			{/foreach}
-		</ul>
-		{else}
-		<ul class="no-bullet">
-			<li>
-				<ol>
-					{foreach item=match from=$imdbresults}
-					<li>
-						<a href="javascript:void(returnData('{$match.id}','{$match.title|escape:"javascript"|escape}','{$match.subtitle|escape:"javascript"|escape}', '{$engine}'));" title="add ID and close Window">{$match.title}{if $match.subtitle} - {$match.subtitle}{/if}{if $match.year} ({$match.year}){/if}</a>
+                            <div class="small">
+                                    {$match.title}
+                            </div>
+                        {/if}
+                    </li>
+                    {/foreach}
+            </ul>
+            {else}
+            <ul class="no-bullet">
+                    <li>
+                            <ol>
+                                    {foreach item=match from=$imdbresults}
+                                    <li>
+                                            <a href="javascript:void(returnData('{$match.id}','{$match.title|escape:"javascript"|escape}','{$match.subtitle|escape:"javascript"|escape}', '{$engine}'));" title="add ID and close Window">{$match.title}{if $match.subtitle} - {$match.subtitle}{/if}{if $match.year} ({$match.year}){/if}</a>
 
-						{if $match.details || $match.imgsmall}
-						<font size="-2">
-							{if $match.imgsmall}<img src="{$match.imgsmall}" align="left" width="25" height="35" />{/if}
-							{$match.details}
-						</font>
-						{/if}
-					</li>
-					{/foreach}
-				</ol>
-				{/if}
-			</li>
-		</ul>
-		{/if}
+                                            {if $match.details || $match.imgsmall}
+                                            <font size="-2">
+                                                    {if $match.imgsmall}<img src="{$match.imgsmall}" align="left" width="25" height="35" />{/if}
+                                                    {$match.details}
+                                            </font>
+                                            {/if}
+                                    </li>
+                                    {/foreach}
+                            </ol>
+                            {/if}
+                    </li>
+            </ul>
+            {/if}
 
-		<div class="right">
-			<a href="{$searchurl}" class="button small" target="_blank">{$lang.l_selfsearch}</a>
-		</div>
+            <div class="right">
+                    <a href="{$searchurl}" class="button small" target="_blank">{$lang.l_selfsearch}</a>
+            </div>
 
 	</div><!-- col -->
 </div><!-- row -->

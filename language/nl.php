@@ -305,8 +305,6 @@ $lang['help_actorpicsn']     = "Acteur/Actrice plaatjes";
 $lang['help_actorpics']      = "Wanneer deze optie gebruikt wordt, dan wordt naast elke acteur en actrice een kleine afbeelding getoond (wanneer deze gevonden kan worden).";
 $lang['help_thumbAgen']      = "Acteur/Actrice plaatjes opnieuw ophalen";
 $lang['help_thumbAge']       = "Deze optie geeft aan na hoeveel tijd (in seconden) opnieuw geprobeerd moet worden om een plaatje van een acteur/actrice te vinden als dit nog niet gelukt is. This defines when to retry to load actor thumbnails that weren't found last time (in seconds). Standaard is dit 3 weken.";
-$lang['help_youtubekeyn']    = "YouTube API sleutel";
-$lang['help_youtubekey']     = "Vraag een YouTube developer API sleutel op bij <a href='http://www.youtube.com/my_profile_dev'>http://www.youtube.com/my_profile_dev</a> om YouTube ondersteuning te krijgen.";
 $lang['help_shownewn']       = "Aantal nieuwe films";
 $lang['help_shownew']        = "Hiermee kun je aangeven hoeveel films getoond worden voor de \"nieuw\" selectie.";
 $lang['help_imdbBrowsern']   = "IMDB integratie";
@@ -328,7 +326,6 @@ $lang['help_pagenon']        = "Maximaal aantal elementen per pagina";
 $lang['help_engine']         = "Deze optie staat videoDB toe data te verkrijgen van %s.";
 $lang['help_defaultenginen'] = "Standaard Data Provider";
 $lang['help_defaultengine']  = "Selecteer van waar videoDB zijn data standaard zou moeten afhalen.";
-$lang['help_enginegoogle']   = "Google ondersteunt enkel het zoeken van afbeeldingen.";
 $lang['help_engexperimental']= "<br/>Let op: deze data provider is nog steeds in experimentele fase en zou niet naar verwachting kunnen werken.";
 
 $lang['help_showtoolsn']     = "Bekijk Tools";

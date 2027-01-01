@@ -273,7 +273,6 @@ $lang['help_showtools']      = "Das Werkzeuge Menü bietet verschiedene nützlic
 $lang['help_engine']         = "Diese Option erlaubt es VideoDB, Daten von %s zu beziehen.";
 $lang['help_defaultenginen'] = "Standard Datenanbieter";
 $lang['help_defaultengine']  = "Hier kannst du auswälen, von wo VideoDB standardmässig seine Daten bezieht.";
-$lang['help_enginegoogle']   = "Über Google können nur Cover oder Schauspieler Thumbnails gesucht werden.";
 $lang['help_engexperimental']= "<br/>Dieser Datenanbieter ist noch in experimentellem Zustand und funktioniert evtl. nicht wie erwartet.";
 
 $lang['page']                = "Seite";

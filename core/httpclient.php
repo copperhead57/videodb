@@ -252,6 +252,8 @@ function httpClientGuzzle($url, $cache = false, $para = null, $reload = false)
     if (empty($requestConfig['headers']['DNT'])) $requestConfig['headers']['DNT'] = '1';
     if (empty($requestConfig['headers']['User-Agent'])) $requestConfig['headers']['User-Agent'] = filter_input(INPUT_SERVER, 'HTTP_USER_AGENT');
     if (empty($requestConfig['headers']['Referer'])) $requestConfig['headers']['Referer'] = $referer;
+    
+    $requestConfig['http_errors'] = false;
 
     #dlog(date("Y-m-d")." T".date("H-i-s")." - Guzzle: Before: url:".$url);
     $resp = $client->request($method, $url, $requestConfig);
@@ -282,7 +284,7 @@ function httpClientGuzzle($url, $cache = false, $para = null, $reload = false)
     }
         
     // for checking which need to be forced to playwright that have been missed
-    if ($config['playwright'])
+    if ($config['debug'])
     {
         // Generate per-request log ID used in pwlog
         $logId = substr(md5(microtime(true) . rand()), 0, 8);
@@ -669,7 +671,7 @@ function pwlog($msg, $logId)
     // Local logging wrapper (does NOT modify global dlog)
     global $config;
     
-    if ($config['playwright'])
+    if ($config['debug'])
     {
         dlog_pw("[PW:$logId] $msg");
     }

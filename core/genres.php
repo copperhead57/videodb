@@ -77,9 +77,9 @@ function mapGenres($genres)
  */
 function getGenreId($name)
 {
-	$name   = escapeSQL($name);
+    $name   = escapeSQL($name);
     $result = runSQL("SELECT id FROM ".TBL_GENRES." WHERE LCASE(name) = LCASE('".$name."')");
-	return $result[0]['id'];
+    return $result[0]['id'] ?? null;
 }
 
 /**

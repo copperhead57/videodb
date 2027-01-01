@@ -221,7 +221,7 @@ function engineGetSearchUrl($find, $engine = 'imdb')
 
 /**
  * This function is used internally by setup and engines to add meta-engine of the engine's capability type
- * e.g. if the youtube engine provides 'trailer' capability, this will add $config[engine][trailer] = (youtube)
+ * e.g. if the watchmode engine provides 'image' capability, this will add $config[engine][image] = (watchmode)
  */
 function engine_setup_meta($engine, $meta)
 {
@@ -423,7 +423,7 @@ function engine_deduplicate_result($data)
     for ($i=0; $i<count($data); $i++)
     {
         $id = $data[$i]['id'];
-        // early exit if engine (e.g. google images) doesn't return ids
+        // early exit if engine (e.g. watchmode images) doesn't return ids
         if (!$id) return $data;
         // exclude duplicates
         if (in_array($id, $keys))

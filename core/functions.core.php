@@ -69,6 +69,16 @@ function dlog($var)
 }
 
 /**
+ * Write to sql debug log
+ *
+ * @param   mixed   $var    Variable to dump
+ */
+function dlog_sql($var)
+{
+    file_append(LOG_SQL_FILE, $var);
+}
+
+/**
  * Write to playwright debug log
  *
  * @param   mixed   $var    Variable to dump
@@ -160,9 +170,9 @@ function runSQL($sql_string, $verify = true)
 
 	if ($config['debug'])
     {
-        dlog("\n".$_SERVER['REQUEST_URI']);
-        if (function_exists('xdebug_get_function_stack')) dlog(join(' -> ', array_column(xdebug_get_function_stack(), 'function')));
-        dlog($sql_string);
+        dlog_sql("\n".$_SERVER['REQUEST_URI']);
+        if (function_exists('xdebug_get_function_stack')) dlog_sql(join(' -> ', array_column(xdebug_get_function_stack(), 'function')));
+        dlog_sql($sql_string);
 		$timestamp = getmicrotime();
 	}
 
@@ -199,7 +209,7 @@ function runSQL($sql_string, $verify = true)
 	if ($config['debug'])
     {
 		$timestamp = getmicrotime() - $timestamp;
-        dlog('Time: '.$timestamp);
+        dlog_sql('Time: '.$timestamp);
         // collect all SQL info for debugging
         $SQLtrace[] = array('sql' => $sql_string, 'time' => $timestamp);
 	}

@@ -241,7 +241,6 @@ $lang['help_pagenon']        = "Maksimalt antall filmer per side";
 $lang['help_engine']         = "Dersom du skrur på denne, vil VideoDB kunne hente data fra %s.";
 $lang['help_defaultenginen'] = "Standard datakilde";
 $lang['help_defaultengine']  = "Velg standardkilde for henting av filmdata.";
-$lang['help_enginegoogle']   = "Google støtter kun bildesøk.";
 $lang['help_engexperimental']= "<br/>Merk at støtte for denne datakilden er på prøvestadiet, og derfor kanskje ikke vil fungere skikkelig.";
 
 $lang['page']                = "Side";

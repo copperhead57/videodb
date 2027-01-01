@@ -50,10 +50,14 @@
     {if $searchtype == 'image'}
         {foreach item=match from=$imdbresults}
             <div class="thumbnail">
-                <a href="javascript:void(returnImage('{$match.coverurl|escape:"javascript"}'));" title="Select image and close Window">
-                    <img src="{$match.imgsmall}" align="left" width="60" height="90" /><br />
-                    {$match.title}
-                </a>
+                {if $match.coverurl == "no url" }
+                    </br><strong style="color: red;">{$match.title}</strong>
+                {else}
+                    <a href="javascript:void(returnImage('{$match.coverurl|escape:"javascript"}'));" title="Select image and close Window">
+                        <img src="{$match.imgsmall}" align="left" width="60" height="90" /><br />
+                        {$match.title}
+                    </a>
+                {/if}
             </div>
         {/foreach}
     {else}

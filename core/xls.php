@@ -402,7 +402,7 @@ function xlsexport($WHERE)
                                 $worksheet->writeString($rowindex, $columnindex++, html_entity_decode($row[$field]), $alignCenterFormat);
                             }
                             break;
-                        case 'orgtitle':
+                        case 'origtitle':
                             if ($isNote)
                             {
                                 if (!empty($row[$field])) $worksheet->writeNote($rowindex, $columnindex, $config[$field]. ":\n".html_entity_decode($row[$field]));

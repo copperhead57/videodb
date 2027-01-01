@@ -90,18 +90,30 @@ function fix_utf8($text)
 	$last = "";
 	while ($last <> $text) {
 		$last = $text;
-		$text = utf8_encode(utf8_decode(str_replace(array_keys($utf8ToWin1252), array_values($utf8ToWin1252), $text)));
+                $text = mb_convert_encoding(mb_convert_encoding(str_replace(array_keys($utf8ToWin1252), array_values($utf8ToWin1252), $text),
+                                                                'ISO-8859-1',
+                                                                'UTF-8'
+                                                               ),
+                                            'UTF-8',
+                                            'ISO-8859-1'
+                                           );
 	}
-	$text = utf8_encode(utf8_decode(str_replace(array_keys($utf8ToWin1252), array_values($utf8ToWin1252), $text)));
+        $text = mb_convert_encoding(mb_convert_encoding(str_replace(array_keys($utf8ToWin1252), array_values($utf8ToWin1252), $text),
+                                                        'ISO-8859-1',
+                                                        'UTF-8'
+                                                       ),
+                                    'UTF-8',
+                                    'ISO-8859-1'
+                                   );
 	return $text;
 }
 
 /**
- * Decode string is utf-8. Typically used for later URL encoding of the string
+ * Decode string if UTF-8. Typically used for later URL encoding of the string
  */
 function utf8_smart_decode($str)
 {
-    return (is_utf8($str)) ? utf8_decode($str) : $str;
+    return (is_utf8($str)) ? mb_convert_encoding($str, 'ISO-8859-1', 'UTF-8') : $str;
 }
 
 /**
@@ -125,7 +137,10 @@ function html_entity_decode_all($string)
     $trans_tbl = get_html_translation_table(HTML_ENTITIES);    
     $trans_tbl = array_flip($trans_tbl);
 #   utf8 version commented out
-#    foreach (get_html_translation_table(HTML_ENTITIES) as $val=>$key) $trans_tbl[$key] = utf8_encode($val);
+#   foreach (get_html_translation_table(HTML_ENTITIES) as $val => $key) 
+#    {
+#        $trans_tbl[$key] = mb_convert_encoding($val, 'UTF-8', 'ISO-8859-1');
+#    }
     
     return strtr($string, $trans_tbl);
 }
@@ -151,7 +166,10 @@ function html_entity_decode_all_utf8($string)
 #   non-utf8 version commented out
 #    $trans_tbl = get_html_translation_table(HTML_ENTITIES);    
 #    $trans_tbl = array_flip($trans_tbl);
-    foreach (get_html_translation_table(HTML_ENTITIES) as $val=>$key) $trans_tbl[$key] = utf8_encode($val);
+    foreach (get_html_translation_table(HTML_ENTITIES) as $val => $key) 
+    {
+        $trans_tbl[$key] = mb_convert_encoding($val, 'UTF-8', 'ISO-8859-1');
+    }
     
     return strtr($string, $trans_tbl);
 }

@@ -58,17 +58,11 @@ $config['offline'] = 0;
 
 /**
  * Debug options, set to 1 to enable debug logs
+ * which file is written to is controlled in the code 
  * Usually leave this at 0 (to keep videoDB fast)
  * @default 0
  */
 $config['debug'] = 0;
-
-/**
- * Playwright options, set to 1 to enable playwright only debug logs
- * Usually leave this at 0 (to keep videoDB fast)
- * @default 0
- */
-$config['playwright'] = 0;
 
 /**
  * HttpClient logging, is for debugging only

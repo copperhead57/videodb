@@ -176,7 +176,7 @@ function ofdbSearch($title, $searchType = 'title')
 
         // Title
         $data['title']      = (string) $item->titel;
-        $data['orgtitle']   = (string) $item->titel_orig;
+        $data['origtitle']   = (string) $item->titel_orig;
         list($data['title'], $data['subtitle']) = explode(" - ", $data['title'], 2);
 
         // Year
@@ -328,7 +328,7 @@ function ofdbData($id)
 
     // Title
     $data['title']      = (string) $item->titel;
-    $data['orgtitle']   = (string) $item->alternativ;
+    $data['origtitle']   = (string) $item->alternativ;
     list($data['title'], $data['subtitle']) = explode(" - ", $data['title'], 2);
 
     // Year
@@ -427,7 +427,7 @@ function ofdbData($id)
     // Original Title
     if (preg_match('/Originaltitel.*?<b>(.*?)</i', $resp['data'], $ary))
     {
-        $data['orgtitle'] .= trim($ary[1]);
+        $data['origtitle'] .= trim($ary[1]);
     }
 
     // Country

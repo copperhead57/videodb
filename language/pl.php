@@ -301,8 +301,6 @@ $lang['help_actorpicsn']     = "Zdjęcia aktorów";
 $lang['help_actorpics']      = "To powoduje próbę znalezienia miniaturowego zdjęcia każdego aktora z obsady aby pokazać je obok jego nazwiska.";
 $lang['help_thumbAgen']      = "Zdjęcia aktorów - powtórka";
 $lang['help_thumbAge']       = "Tutaj określasz kiedy ponownie spróbować załadować zdjęcia które nie zostały poprzednio znalezione (czas w sekundach). Domyślnie trzy tygodnie.";
-$lang['help_youtubekeyn']    = "Klucz YouTube API";
-$lang['help_youtubekey']     = "Uzyskaj klucz developera YouTube z <a href='http://www.youtube.com/my_profile_dev'>http://www.youtube.com/my_profile_dev</a> aby włączyć wsparcie dla YouTuba.";
 $lang['help_shownewn']       = "Liczba nowych filmów";
 $lang['help_shownew']        = "Tutaj określasz ile pozycji ma być wyświetlanych z filtrem \"nowe\".";
 $lang['help_imdbBrowsern']   = "Przeglądarka IMDB";
@@ -324,7 +322,6 @@ $lang['help_pagenon']        = "Liczba elementów na stronie";
 $lang['help_engine']         = "Aktywacja tej opcji pozwoli videoDB pobierać dane z %s.";
 $lang['help_defaultenginen'] = "Domyślny Dostawca Treści";
 $lang['help_defaultengine']  = "Wybierz skąd videoDB ma domyślnie pobierać treści.";
-$lang['help_enginegoogle']   = "Google wspiera tylko wyszukiwanie obrazów.";
 $lang['help_engexperimental']= "<br/>Ten dostawca treści jest ciągle na etapie eksperymentów i może nie działać prawidłowo.";
 
 $lang['help_showtoolsn']     = "Pokaż narzędzia";

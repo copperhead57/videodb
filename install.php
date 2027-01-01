@@ -91,6 +91,10 @@ elseif (isset($action) && stristr($action, 'upgrade'))
         delete_files('templates/advanced', true);
         delete_files('templates/downlord', true);
         delete_files('templates/jeckyll', true);
+        
+        // delete obselete engines
+        delete_file('engines/google.php');
+        delete_file('engines/youtube.php');
     }
 }
 
@@ -140,194 +144,209 @@ $message = '';
 switch ($step)
 {
 
-    case 3:     /*
-                 * database parameters have been collected, start actual installation
-                 */
+    case 3:
+            /*
+            * database parameters have been collected, start actual installation
+            */
 
-                // connect to database server
-                $dbh = mysqli_connect($db_server, $db_user, $db_password);
-				if (mysqli_connect_error()) {
-					error("Can't connect: ".mysqli_connect_error());
-					$step--;
-					break;
-				}
+            // connect to database server
+            $dbh = mysqli_connect($db_server, $db_user, $db_password);
+                            if (mysqli_connect_error()) {
+                                    error("Can't connect: ".mysqli_connect_error());
+                                    $step--;
+                                    break;
+                            }
 
-                // check database existence (PHP 8+ safe)
-                $db_exists = false;
-                try 
+            // check database existence (PHP 8+ safe)
+            $db_exists = false;
+            try 
+            {
+                $db_exists = mysqli_select_db($dbh, $db_database);
+            } 
+            catch (mysqli_sql_exception $e) 
+            {
+                $db_exists = false; // DB does not exist — expected
+            }
+
+            if ($db_exists)
+            {
+                error("DB already exists: ".$db_database);
+            }
+            else
+            {
+            // database doesn't exist, create it
+                info("Creating database...");
+
+            // try to create the database..
+            if (!@mysqli_query($dbh, "CREATE DATABASE `".$db_database."`".((DB_CHARSET) ? " DEFAULT CHARACTER SET '".DB_CHARSET."'" : '')))
+            {
+                error("Can't create database: ".mysqli_error($dbh));
+                $step--;
+                break;
+            }
+            else
+            {
+                // ..and select it
+                if (!mysqli_select_db($dbh, $db_database))
                 {
-                    $db_exists = mysqli_select_db($dbh, $db_database);
-                } 
-                catch (mysqli_sql_exception $e) 
+                    error("Can't select database: ".mysqli_error($dbh));
+                    $step--;
+                    break;
+                }
+            }
+        }
+
+        // check if tables with this prefix already exist
+        global $db_prefix;
+        $rs = mysqli_query($dbh, "SHOW TABLES FROM `".$db_database."` LIKE '".$db_prefix."%'" ) or trigger_error("Can't execute: ".mysqli_error($dbh), E_USER_ERROR);
+        if (mysqli_num_rows($rs) > 0)
+        {
+            error("DB has already tables with this prefix!");
+            break;
+        }
+
+        // add root user warning
+        if ($db_user == 'root')
+        {
+            warn("You've used 'root' as database username. Root is often the master administration account.
+                  For security reasons it is recommended that you choose a different username after
+                  the installation.");
+        }
+
+        // continue with table installation
+        $step++;
+
+
+    case 4:
+        /*
+        * continue installation by upgrading or installing tables and (re)moving files (upgrade only)
+        */
+
+        if ($upgrading)
+        {
+            // re-connect if not continued from step 3
+            if (!isset($dbh))
+            {
+                $dbh = @mysqli_connect($db_server, $db_user, $db_password);
+                if (mysqli_connect_error()) 
                 {
-                    $db_exists = false; // DB does not exist — expected
+                    trigger_error("Can't connect: ".mysqli_connect_error(), E_USER_ERROR);
+                }
+                mysqli_select_db($dbh, $db_database) or trigger_error("Can't select database: ".mysqli_error($dbh), E_USER_ERROR);
+            }
+
+            // get version
+            $sql = "SELECT value FROM {$db_prefix}config WHERE opt = 'dbversion'";
+            $rs = mysqli_query($dbh, $sql);
+            if ($rs) list($version) = mysqli_fetch_row($rs);
+
+            // successfully retrieved installed version?
+            if (!($rs && $version))
+            {
+                error("Error getting DB version, try full install instead of upgrade: ".mysqli_error($dbh));
+                error("<br/><br/><pre>$sql</pre>");
+                $step--;
+                break;
+            }
+
+            // already correct db version? this might happen if just the username/ password were wrong
+            if ($version >= DB_REQUIRED)
+            {
+                info("Database upgrade not required.");
+                break;
+            }
+
+            // perform actual upgrade
+            $upgrades = parse_upgrades($upgrade_sql);
+            if ($version >= max(array_keys($upgrades)))
+            {
+                info("Database upgrade not required.");
+                $step--;
+                break;
+            }
+            else
+            {
+                // upgrade
+                info("<br/>Upgrading tables...");
+                info("Old database version: $version");
+
+                $sql_array = array();
+                // select the relevant upgrades (> current version)
+                foreach ($upgrades as $ver => $value)
+                {
+                    if ($ver > $version) 
+                    {
+                        $sql_array["$ver"] = $value;
+                    }
                 }
 
-                if ($db_exists)
+                // upgrades successful?
+                $version = db_upgrade($sql_array);
+                if (is_numeric($version))
                 {
-                    error("DB already exists: ".$db_database);
+                    info("New database version: $version");
+                    // dev-time sanity check
+                    if ($version > DB_REQUIRED) 
+                    {
+                        warn("Upgraded database version $version is higher than required database version ".DB_REQUIRED);
+                    }
                 }
                 else
                 {
-                    // database doesn't exist, create it
-					info("Creating database...");
-
-                    // try to create the database..
-                    if (!@mysqli_query($dbh, "CREATE DATABASE `".$db_database."`".((DB_CHARSET) ? " DEFAULT CHARACTER SET '".DB_CHARSET."'" : '')))
-                    {
-						error("Can't create database: ".mysqli_error($dbh));
-						$step--;
-						continue;
-					}
-                    else
-                    {
-                        // ..and select it
-						if (!mysqli_select_db($dbh, $db_database))
-                        {
-							error("Can't select database: ".mysqli_error($dbh));
-							$step--;
-							continue;
-						}
-					}
-				}
-
-                // check if tables with this prefix already exist
-                global $db_prefix;
-				$rs = mysqli_query($dbh, "SHOW TABLES FROM `".$db_database."` LIKE '".$db_prefix."%'" ) or trigger_error("Can't execute: ".mysqli_error($dbh), E_USER_ERROR);
-				if (mysqli_num_rows($rs) > 0)
-                {
-					error("DB has already tables with this prefix!");
-					break;
-				}
-
-                // add root user warning
-                if ($db_user == 'root')
-                {
-                    warn("You've used 'root' as database username. Root is often the master administration account.
-                          For security reasons it is recommended that you choose a different username after
-                          the installation.");
+                    // error
+                    $step--;
                 }
+            }
+        }
+        else
+        {
+            // install
+            info("<br/>Installing tables...");
 
-                // continue with table installation
-				$step++;
-
-
-    case 4:     /*
-                 * continue installation by upgrading or installing tables and (re)moving files (upgrade only)
-                 */
-
-                if ($upgrading)
+            // re-connect if not continued from step 3
+            if (!$dbh) 
+            {
+                $dbh = @mysqli_connect($db_server, $db_user, $db_password);
+                if (mysqli_connect_error()) 
                 {
-					// re-connect if not continued from step 3
-					if (!isset($dbh))
-                    {
-						$dbh = @mysqli_connect($db_server, $db_user, $db_password);
-                        if (mysqli_connect_error()) trigger_error("Can't connect: ".mysqli_connect_error(), E_USER_ERROR);
-						mysqli_select_db($dbh, $db_database) or trigger_error("Can't select database: ".mysqli_error($dbh), E_USER_ERROR);
-					}
+                    trigger_error("Can't connect: ".mysqli_connect_error(), E_USER_ERROR);
+                }
+                mysqli_select_db($dbh, $db_database) or trigger_error("Can't select database: ".mysqli_error($dbh), E_USER_ERROR);
+            }
 
-					// get version
-					$sql = "SELECT value FROM {$db_prefix}config WHERE opt = 'dbversion'";
-					$rs = mysqli_query($dbh, $sql);
-					if ($rs) list($version) = mysqli_fetch_row($rs);
+            // open SQL script from doc directory
+            $sql = file_get_contents($install_sql);
+            if (!$sql) trigger_error('Couldn\'t open SQL file: '.$install_sql, E_USER_ERROR);
 
-                    // successfully retrieved installed version?
-					if (!($rs && $version))
-                    {
-						error("Error getting DB version, try full install instead of upgrade: ".mysqli_error($dbh));
-						error("<br/><br/><pre>$sql</pre>");
-						$step--;
-						break;
-					}
+            if (runSQL($sql, $dbh) === false) {
+                                        error('Error creating tables: '.mysqli_error($dbh));
+                                        error('<br/><br/><pre>'.$sql.'</pre>');
+                                        $step--;
+            }
+            else
+            {
+                $write_config_file = true;
+                /*
+                // create config file
+                info("<br/>Writing config file...");
+                $config = parse_config(array(
+                        'db_server'		=> $db_server,
+                        'db_user'		=> $db_user,
+                        'db_password'	=> $db_password,
+                        'db_database'   => $db_database,
+                        'db_prefix'     => $db_prefix), true);
 
-                    // already correct db version? this might happen if just the username/ password were wrong
-                    if ($version >= DB_REQUIRED)
-                    {
-                        info("Database upgrade not required.");
-                        break;
-                    }
+                if (!file_put_contents(CONFIG_FILE, $config))
+                {
+                    error('<br/>Could not write config file '.CONFIG_FILE.'!
+                           <br/>Please make sure your config file contains the following lines:<br/><br/>'.
+                           highlight_string($config, 1));
+                                        }
+                */
+            }
+        }
 
-					// perform actual upgrade
-                    $upgrades = parse_upgrades($upgrade_sql);
-					if ($version >= max(array_keys($upgrades)))
-                    {
-						info("Database upgrade not required.");
-						$step--;
-						break;
-					}
-					else
-                    {
-                        // upgrade
-                        info("<br/>Upgrading tables...");
-                        info("Old database version: $version");
-
-						$sql_array = array();
-						// select the relevant upgrades (> current version)
-						foreach ($upgrades as $ver => $value)
-                        {
-							if ($ver > $version) $sql_array["$ver"] = $value;
-						}
-
-                        // upgrades successful?
-                        $version = db_upgrade($sql_array);
-						if (is_numeric($version))
-                        {
-                            info("New database version: $version");
-                            // dev-time sanity check
-                            if ($version > DB_REQUIRED) warn("Upgraded database version $version is higher than required database version ".DB_REQUIRED);
-                        }
-                        else
-                        {
-                            // error
-                            $step--;
-                        }
-					}
-				}
-				else
-				{
-					// install
-					info("<br/>Installing tables...");
-
-					// re-connect if not continued from step 3
-					if (!$dbh) {
-						$dbh = @mysqli_connect($db_server, $db_user, $db_password);
-                        if (mysqli_connect_error()) trigger_error("Can't connect: ".mysqli_connect_error(), E_USER_ERROR);
-						mysqli_select_db($dbh, $db_database) or trigger_error("Can't select database: ".mysqli_error($dbh), E_USER_ERROR);
-					}
-
-					// open SQL script from doc directory
-					$sql = file_get_contents($install_sql);
-                    if (!$sql) trigger_error('Couldn\'t open SQL file: '.$install_sql, E_USER_ERROR);
-
-                    if (runSQL($sql, $dbh) === false) {
-						error('Error creating tables: '.mysqli_error($dbh));
-						error('<br/><br/><pre>'.$sql.'</pre>');
-						$step--;
-					}
-					else
-                    {
-                        $write_config_file = true;
-/*
-						// create config file
-						info("<br/>Writing config file...");
-						$config = parse_config(array(
-							'db_server'		=> $db_server,
-							'db_user'		=> $db_user,
-							'db_password'	=> $db_password,
-                            'db_database'   => $db_database,
-                            'db_prefix'     => $db_prefix), true);
-
-                        if (!file_put_contents(CONFIG_FILE, $config))
-                        {
-                            error('<br/>Could not write config file '.CONFIG_FILE.'!
-                                   <br/>Please make sure your config file contains the following lines:<br/><br/>'.
-                                   highlight_string($config, 1));
-						}
-*/
-					}
-				}
-
-				break;
+    break;
 }
 
 
@@ -335,11 +354,13 @@ switch ($step)
 switch ($step)
 {
 
-    case 4:     // start videoDB
-                $action_target = 'index.php';
-                break;
-    default:    // continue installation
-                $action_target = 'install.php';
+    case 4:     
+        // start videoDB
+        $action_target = 'index.php';
+        break;
+    default:    
+        // continue installation
+        $action_target = 'install.php';
 }
 
 ?>
@@ -350,208 +371,241 @@ switch ($step)
 if ($upgrading)
 {
     echo "<input type='hidden' name='action' value='upgrade'/>";
+    $write_config_file = false;
 }
 
 switch ($step)
 {
 
-	case 4:		// start VideoDB
-                $installed = ($upgrading) ? 'upgraded' : 'installed';
+	case 4:
+            // start VideoDB
+            $installed = ($upgrading) ? 'upgraded' : 'installed';
 
-?>				<tr><td colspan="2">
-                    <?php echo $message?>
-					<b>Installation successful!</b><br/><br/>
-					VideoDB database and tables have been successfully <?php echo $installed?>.<br/>
-					<br/>
-                    <?php
-                        // different settings than config file specified?
-                        if ($write_config_file ||
-                            ($db_server     != $config['db_server']) ||
-                            ($db_database   != $config['db_database']) ||
-                            ($db_user       != $config['db_user']) ||
-                            ($db_password   != $config['db_password']) ||
-                            ($db_prefix     != $config['db_prefix']))
-                        {
-                            // create config file
-                            info("<br/>Writing config file...");
-                            $config_file = parse_config(array(
-                                'db_server'     => $db_server,
-                                'db_user'       => $db_user,
-                                'db_password'   => $db_password,
-                                'db_database'   => $db_database,
-                                'db_prefix'     => $db_prefix), true);
+?>				
+            <tr><td colspan="2">
+            <?php echo $message?>
+                    <b>Installation successful!</b><br/><br/>
+                    VideoDB database and tables have been successfully <?php echo $installed?>.<br/>
+                    <br/>
+            <?php
+                // different settings than config file specified?
+                if ($write_config_file ||
+                    ($db_server     != $config['db_server']) ||
+                    ($db_database   != $config['db_database']) ||
+                    ($db_user       != $config['db_user']) ||
+                    ($db_password   != $config['db_password']) ||
+                    ($db_prefix     != $config['db_prefix']))
+                {
+                    // create config file
+                    info("<br/>Writing config file...");
+                    $config_file = parse_config(array(
+                        'db_server'     => $db_server,
+                        'db_user'       => $db_user,
+                        'db_password'   => $db_password,
+                        'db_database'   => $db_database,
+                        'db_prefix'     => $db_prefix), true);
 
-                            if (!@file_put_contents(CONFIG_FILE, $config_file))
-                            {
-                                error('<br/>Could not write config file '.CONFIG_FILE.'!
-                                       <br/>Please make sure your config file contains the following lines:<br/><br/>'.
-                                       highlight_string($config_file, 1), true);
-                            }
-/*
-                            warn('Your username/ password chosen for this upgrade do not match your config file. Please make sure
+                    if (!@file_put_contents(CONFIG_FILE, $config_file))
+                    {
+                        error('<br/>Could not write config file '.CONFIG_FILE.'!
+                               <br/>Please make sure your config file contains the following lines:<br/><br/>'.
+                               highlight_string($config_file, 1), true);
+                    }
+                    /*
+                    warn('Your username/ password chosen for this upgrade do not match your config file. Please make sure
                                   to update the config file.', true);
-*/
-                        }
+                    */
+                }
 
-                        warn('For security reasons this file (install.php) should be deleted after the installation.
-                              You can later adjust the database settings by modifying the '.CONFIG_FILE.' file.', true);
-                    ?>
-					Click <b>Start</b> to begin using <b>videoDB</b>...<br/>
-					<br/>
-				</td></tr>
+                warn('For security reasons this file (install.php) should be deleted after the installation.
+                                  You can later adjust the database settings by modifying the '.CONFIG_FILE.' file.', true);
+            ?>
+                Click <b>Start</b> to begin using <b>videoDB</b>...<br/>
+                <br/>
+                </td></tr>
 
-				<tr><td colspan="2">
-					<input type="hidden" name="step" value="<?php echo $step?>"/>
-					<input type="submit" name="submit" value="Start &nbsp;&nbsp;>>" id="focus"/>
-					<script language='JavaScript'>form1.focus.focus();</script>
-				</td></tr>
-<?php			break;
+                <tr><td colspan="2">
+                        <input type="hidden" name="step" value="<?php echo $step?>"/>
+                        <input type="submit" name="submit" value="Start &nbsp;&nbsp;>>" id="focus"/>
+                        <script language='JavaScript'>form1.focus.focus();</script>
+                </td></tr>
+<?php
+                break;
 
 	case 3:		// confirm installation if tables exist
-                $install = ($upgrading) ? 'Installing' : 'Upgrading';
+            $install = ($upgrading) ? 'Installing' : 'Upgrading';
 
-                if ($upgrading)
-                {
+            if ($upgrading)
+            {
 ?>
-                    <tr><td colspan="2">
-                        <br/><b><?php echo $install?> database and tables.</b><br/><br/>
-                        <?php echo $message?>
-                        <br/>
-                    </td></tr>
+                <tr><td colspan="2">
+                    <br/><b><?php echo $install?> database and tables.</b><br/><br/>
+                    <?php echo $message?>
+                    <br/>
+                </td></tr>
 <?php
-                } else {
+            } 
+            else 
+            {
 ?>
-                    <tr><td colspan="2">
-                        <br/><b><?php echo $install?> database and tables.</b><br/><br/>
-                        <?php echo $message?>
-                        You have selected a <b>non-empty</b> database. Installing into a non-empty database might lead to data loss and is only recommended for experienced users.
-                        <br/>
-                    </td></tr>
+                <tr><td colspan="2">
+                    <br/><b><?php echo $install?> database and tables.</b><br/><br/>
+                    <?php echo $message?>
+                    You have selected a <b>non-empty</b> database. Installing into a non-empty database might lead to data loss and is only recommended for experienced users.
+                    <br/>
+                </td></tr>
 
-                    <tr><td colspan="2">
-                        <br/>
-                        Choose <b>Upgrade</b> to upgrade the existing installation (recommended).
-                        Before upgrading, please make sure to backup your database!<br/>
-                        <br/>
-                    </td></tr>
+                <tr><td colspan="2">
+                    <br/>
+                    Choose <b>Upgrade</b> to upgrade the existing installation (recommended).
+                    Before upgrading, please make sure to backup your database!<br/>
+                    <br/>
+                </td></tr>
 
-                    <tr><td colspan="2">
-                        <input type="submit" name="action" value="<?php echo $button_upgrade?>" id="focus"/>
-                        <br/>
-                    </td></tr>
+                <tr><td colspan="2">
+                    <input type="submit" name="action" value="<?php echo $button_upgrade?>" id="focus"/>
+                    <br/>
+                </td></tr>
 
-                    <tr><td colspan="2">
-                        <br/>
-                        Click <b>Next</b> to install the tables into the existing <b>non-empty</b> database...<br/>
-                        <br/>
-                    </td></tr>
+                <tr><td colspan="2">
+                    <br/>
+                    Click <b>Next</b> to install the tables into the existing <b>non-empty</b> database...<br/>
+                    <br/>
+                </td></tr>
 <?php
-                }
+            }
 ?>
-				<tr><td colspan="2">
-					<input type="hidden" name="db_server" value="<?php echo $db_server?>"/>
-					<input type="hidden" name="db_user" value="<?php echo $db_user?>"/>
-					<input type="hidden" name="db_password" value="<?php echo $db_password?>"/>
+            <tr><td colspan="2">
+                    <input type="hidden" name="db_server" value="<?php echo $db_server?>"/>
+                    <input type="hidden" name="db_user" value="<?php echo $db_user?>"/>
+                    <input type="hidden" name="db_password" value="<?php echo $db_password?>"/>
                     <input type="hidden" name="db_database" value="<?php echo $db_database?>"/>
                     <input type="hidden" name="db_prefix" value="<?php echo $db_prefix?>"/>
 
-					<input type="hidden" name="step" value="<?php echo $step+1?>"/>
-					<input type="submit" name="formPrevious" value="<?php echo $button_prev?>"/>
-					<input type="submit" name="submit" value="<?php echo $button_next?>"/>
-					<script language='JavaScript'>form1.focus.focus();</script>
-				</td></tr>
-<?php			break;
+                    <input type="hidden" name="step" value="<?php echo $step+1?>"/>
+                    <input type="submit" name="formPrevious" value="<?php echo $button_prev?>"/>
+                    <input type="submit" name="submit" value="<?php echo $button_next?>"/>
+                    <script language='JavaScript'>form1.focus.focus();</script>
+            </td></tr>
+<?php       break;
 
 	case 2:		// get setup parameters
-                $install = ($upgrading) ? 'upgrade' : 'install';
+            $install = ($upgrading) ? 'upgrade' : 'install';
 
-                // load default configuration- don't overwrite any values
-                include_once(CONFIG_FILE);
-                extract($config, EXTR_SKIP, 'db_');
+            // load default configuration- don't overwrite any values
+            include_once(CONFIG_FILE);
+            extract($config, EXTR_SKIP, 'db_');
 
-                // should not be required- all default data should already be in config.inc.php
-				if (empty($db_server))  $db_server	= 'localhost';
-				if (empty($db_user))	$db_user	= 'root';
-				if (empty($db_password)) $db_password = '';
-				if (empty($db_database)) $db_database = 'videodb';
+            // should not be required- all default data should already be in config.inc.php
+            if (empty($db_server))
+            {
+                $db_server = 'localhost';
+            }
+            if (empty($db_user))
+            {
+                $db_user = 'root';
+            }
+            if (empty($db_password))
+            {
+                $db_password = '';
+            }
+            if (empty($db_database))
+            {
+                $db_database = 'videodb';
+            }
 ?>
-                <tr><td colspan="2">
+            <tr><td colspan="2">
 <?php
-                    if ($upgrading)
-                    {
-                        // skip the database creation step
-                        $step++;
+            if ($upgrading)
+            {
+                // skip the database creation step
+                $step++;
 ?>
-                        <br/><b>Database Upgrade</b><br/>
-                        <br/>Your database does not match the current version of VideoDB and needs to be upgraded.<br/>
-                        <br/>
-                        <?php warn("Please make sure to backup your database before proceeding!", true); ?>
-                        <b>Select database and user.</b><br/>
-                        <br/>
+                <br/><b>Database Upgrade</b><br/>
+                <br/>Your database does not match the current version of VideoDB and needs to be upgraded.<br/>
+                <br/>
+                <?php warn("Please make sure to backup your database before proceeding!", true); ?>
+                <b>Current database and user.</b><br/>
+                <br/>
 <?php
-                    } else {
+            } 
+            else 
+            {
 ?>
-                        <br/><b>Select database and user.</b><br/>
-                        <br/>
-                        <b>Note:</b> unless you're installing into an existing database, the database login must have <b>'Create Database'</b> rights.
-                        <br/><br/>
+                <br/><b>Select database and user.</b><br/>
+                <br/>
+                <b>Note:</b> unless you're installing into an existing database, the database login must have <b>'Create Database'</b> rights.
+                <br/><br/>
 <?php
-                    }
+            }
+
+            echo $message;
+            $readonly = $upgrading ? 'readonly' : ''; 
 ?>
-                    <?php echo $message?>
-				</td></tr>
+            </td></tr>
 
-				<tr><td>Server:</td><td><input type="text" name="db_server" value="<?php echo $db_server?>" id="focus"/></td></tr>
-				<tr><td>User:</td><td><input type="text" name="db_user" value="<?php echo $db_user?>"/></td></tr>
-				<tr><td>Password:</td><td><input type="password" name="db_password" value="<?php echo $db_password?>"/></td></tr>
-                <tr><td>Database:</td><td><input type="text" name="db_database" value="<?php echo $db_database?>"/></td></tr>
-                <tr><td>Table prefix:</td><td><input type="text" name="db_prefix" value="<?php echo $db_prefix?>"/> (only required for new installations)</td></tr>
+            <tr><td>Server:</td>
+                <td><input type="text" name="db_server" value="<?php echo $db_server?>" id="focus" <?php echo $readonly?>/></td>
+            </tr>
+            <tr><td>User:</td>
+                <td><input type="text" name="db_user" value="<?php echo $db_user?>" <?php echo $readonly?>/></td>
+            </tr>
+            <tr><td>Password:</td>
+                <td><input type="password" name="db_password" value="<?php echo $db_password?>" <?php echo $readonly?>/></td>
+            </tr>
+            <tr><td>Database:</td>
+                <td><input type="text" name="db_database" value="<?php echo $db_database?>" <?php echo $readonly?>/></td>
+            </tr>
+            <tr><td>Table prefix:</td>
+                <td><input type="text" name="db_prefix" value="<?php echo $db_prefix?>" <?php echo $readonly?>/> (only required for new installations)</td>
+            </tr>
 
-				<tr><td colspan="2">
-					<br/>
-                    Click <b>Next</b> to <?php echo $install?> database and tables...<br/>
-					<br/>
-				</td></tr>
+            <tr>
+                <td colspan="2">
+                    <br/>
+                        Click <b>Next</b> to <?php echo $install?> database and tables...<br/>
+                    <br/>
+                </td>
+            </tr>
 
-				<tr><td colspan="2">
-					<input type="hidden" name="step" value="<?php echo $step+1?>"/>
-					<input type="submit" name="formPrevious" value="<?php echo $button_prev?>"/>
-					<input type="submit" name="submit" value="<?php echo $button_next?>"/>
-					<script language='JavaScript'>form1.focus.focus();form1.focus.select();</script>
-				</td></tr>
-<?php			break;
+            <tr><td colspan="2">
+                    <input type="hidden" name="step" value="<?php echo $step+1?>"/>
+                    <input type="submit" name="formPrevious" value="<?php echo $button_prev?>"/>
+                    <input type="submit" name="submit" value="<?php echo $button_next?>"/>
+                    <script language='JavaScript'>form1.focus.focus();form1.focus.select();</script>
+            </td></tr>
+<?php       break;
 
 	case 1:
 	default:	// start setup
 
-?>				<tr><td colspan="2">
-					<br/>This is the installer for <span style="font-weight:bold;"><a style="color:#333399" href="https://github.com/andig/videodb.git">videoDB</a></span>. You will require:
-					<ol>
-						<li><b>PHP &gt;= 7.2.5 or &gt;= 8.0  </b> with GD library and session support configured.</li><br/><br/>
-						<li>A <b>MySQL database</b>, login (username and password) with create/drop table rights.</li><br/><br/>
-						<li>If you want this installer to create the config file for you, it needs permission to write to web server's the videoDB <b>root directory</b>.</li><br/><br/>
-					</ol>
-					The installer will create a database in your MySQL installation, create and populate the required tables, and generate the videoDB configuration file.<br/><br/>
+?>          <tr><td colspan="2">
+            <br/>This is the installer for <span style="font-weight:bold;"><a style="color:#333399" href="https://github.com/andig/videodb.git">videoDB</a></span>. You will require:
+            <ol>
+                    <li><b>PHP &gt;= 7.2.5 or &gt;= 8.0  </b> with GD library and session support configured.</li><br/><br/>
+                    <li>A <b>MySQL database</b>, login (username and password) with create/drop table rights.</li><br/><br/>
+                    <li>If you want this installer to create the config file for you, it needs permission to write to web server's the videoDB <b>root directory</b>.</li><br/><br/>
+            </ol>
+            The installer will create a database in your MySQL installation, create and populate the required tables, and generate the videoDB configuration file.<br/><br/>
 <!--
-					<input type="checkbox" name="backedup"> <b>I have backed up my database incase of a problem with this upgrade.</b><br/><br/>
+            <input type="checkbox" name="backedup"> <b>I have backed up my database incase of a problem with this upgrade.</b><br/><br/>
 -->
-					Click <b>Next</b> to setup the database connection...<br/><br/>
+            Click <b>Next</b> to setup the database connection...<br/><br/>
 
-					<input type="hidden" name="step" value="<?php echo $step+1?>"/>
-					<input type="submit" name="submit" value="<?php echo $button_next?>" id="focus"/>
-					<script language='JavaScript'>form1.focus.focus();</script>
+            <input type="hidden" name="step" value="<?php echo $step+1?>"/>
+            <input type="submit" name="submit" value="<?php echo $button_next?>" id="focus"/>
+            <script language='JavaScript'>form1.focus.focus();</script>
 				</td></tr>
 <?php
 }
-
 ?>
-            </table>
-            </form>
+        </table>
+        </form>
 
-			<br/><font size="1" color="#CCCCCC">Step: <?php echo $step?></font>
-		</td></tr>
-		</table>
-	</td>
+                    <br/><font size="1" color="#CCCCCC">Step: <?php echo $step?></font>
+            </td></tr>
+            </table>
+    </td>
 </tr>
 </table>
 

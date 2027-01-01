@@ -67,6 +67,19 @@ function info($msg, $print = false)
     showmessage($msg, 'green', $print);
 }
 
+/**
+ * delete file from directory
+ *
+ * @param string    $file       File to delete
+ */
+function delete_file($file)
+{
+    if (is_file("$file")) 
+    {
+        // delete file
+        unlink("$file");
+    }
+}    
 
 /**
  * Recursively delete files from directory
@@ -216,6 +229,8 @@ function prefix_query($query)
    
     // FROM matches at beginning of string or subquery opened by left bracket
     $query = preg_replace_callback( "/(\s+FROM\s+)(.*?)((\s+WHERE|ORDER|LEFT|RIGHT|OUTER|JOIN)|\)|$)/msi", 'sql_add_prefix', $query);
+    
+    $query = preg_replace('/(SHOW\s+TABLE\s+STATUS\s+WHERE\s+name\s*=\s*[\'"]) (\w+)/ix','$1'.$db_prefix.'$2',$query);
 
     return $query;
 }

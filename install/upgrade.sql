@@ -401,11 +401,18 @@ REPLACE INTO config (opt,value) VALUES ('imdbBrowser', '1');
 
 ALTER TABLE videodata MODIFY actors MEDIUMTEXT;
 
-# 
+#
+# changes in DB version 42 
+#
+
+DELETE FROM config WHERE opt = 'enginegoogle';
+DELETE FROM config WHERE opt = 'engineyoutube';
+
+#
 # IMPORTANT
 # 
 # Always increase this number in install/install.sql, install/upgrade.sql and
 # core/constants.php when changing the database structure!
 # 
 
-REPLACE INTO config (opt,value) VALUES ('dbversion', 41);
+REPLACE INTO config (opt,value) VALUES ('dbversion', 42);

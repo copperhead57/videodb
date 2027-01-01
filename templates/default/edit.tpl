@@ -212,8 +212,18 @@
           </td>
           <td>
             <input type="text" name="imgurl" id="imgurl" value="{if !empty($video.q_imgurl)}{$video.q_imgurl}{/if}" size="45" maxlength="255" />
-            <a href="javascript:void(lookupImage(document.edi.title.value))"><img src="images/search.gif" alt="" border="0" align="middle" /></a>
-          </td>
+            {if $watchmode_enabled}
+                <a href="javascript:void(lookupImage(document.edi.title.value))">
+                    <img src="{$template}images/search.gif" alt="Search images" align="top" />
+                </a>
+            {else}
+                <span title="Image search unavailable: Watchmode not configured"
+                      style="display:inline-block; position:relative; opacity:0.4; cursor:not-allowed;">
+                    <img src="{$template}images/search.gif" align="top" />
+                    <span style="position:absolute; left:0; top:50%; width:100%;
+                                 border-top:2px solid red; transform:rotate(-45deg);"></span>
+                </span>
+            {/if}          </td>
         </tr>
 
         <tr>
@@ -287,7 +297,7 @@
             {$lang.owner}
           </td>
           <td>
-            {custom_html_options name=owner_id options=$owners selected=$video.owner_id}
+            {html_options name=owner_id options=$owners selected=$video.owner_id}
           </td>
         </tr>
         {/if}

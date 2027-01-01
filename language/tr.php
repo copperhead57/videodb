@@ -10,15 +10,15 @@
 $lang['encoding']            = "iso-8859-9";
 
 $lang['audiocodec']          = "Ses Codec";
-$lang['borrowto']            = "Ödünç alan";
+$lang['borrowto']            = "ï¿½dï¿½nï¿½ alan";
 $lang['cast']                = "Oyuncular";
-$lang['country']             = "Ülke";
+$lang['country']             = "ï¿½lke";
 $lang['coverurl']            = "Kapak URLsi";
 $lang['dimension']           = "Boyutlar";
-$lang['director']            = "Yönetmen";
+$lang['director']            = "Yï¿½netmen";
 $lang['diskid']              = "DiskID";
 $lang['filedate']            = "Dosya tarihi";
-$lang['filename']            = "Dosya adý";
+$lang['filename']            = "Dosya adï¿½";
 $lang['filesize']            = "Dosya boyutu";
 $lang['genre']               = "Kategorisi";
 $lang['genres']              = "Kategorileri";
@@ -28,113 +28,113 @@ $lang['length']              = "Uzunluk";
 $lang['less']                = "Daha az";
 $lang['more']                = "Daha fazla";
 $lang['plot']                = "Detay";
-$lang['runtime']             = "Sütesi";
-$lang['subtitle']            = "Altyazý";
-$lang['title']               = "Film Adý";
+$lang['runtime']             = "Sï¿½tesi";
+$lang['subtitle']            = "Altyazï¿½";
+$lang['title']               = "Film Adï¿½";
 $lang['tvepisode']           = "TV Dizisi";
-$lang['seen']                = "Ýzledim";
+$lang['seen']                = "ï¿½zledim";
 $lang['videocodec']          = "Video Codec";
-$lang['year']                = "Yýl";
+$lang['year']                = "Yï¿½l";
 $lang['yes']                 = "Evet";
 $lang['comment']             = "Yorum";
 $lang['mediatype']           = "Medya tipi";
 $lang['save']                = "Kaydet";
 $lang['back']                = "Geri";
-$lang['coverupload']         = "Kapak Yükle";
+$lang['coverupload']         = "Kapak Yï¿½kle";
 $lang['visit']               = "Ziyaret";
 $lang['date']                = "Tarih";
-$lang['fetchtime']           = "Yakalama zamaný";
-$lang['cachesize']           = "Bellek miktarý";
-$lang['cacheexpired']        = "Süresi dolmuþ";
-$lang['cachecleanup']        = "Bekkeði temizle";
-$lang['cacheempty']          = "Belleði boþalt";
-$lang['cacheanalyze']		   = "Belleði analiz et...";
+$lang['fetchtime']           = "Yakalama zamanï¿½";
+$lang['cachesize']           = "Bellek miktarï¿½";
+$lang['cacheexpired']        = "Sï¿½resi dolmuï¿½";
+$lang['cachecleanup']        = "Bekkeï¿½i temizle";
+$lang['cacheempty']          = "Belleï¿½i boï¿½alt";
+$lang['cacheanalyze']		   = "Belleï¿½i analiz et...";
 $lang['okay']                = "Tamam";
 $lang['asactor']             = " : ";
-$lang['displayed']           = "görüntülendi";
-$lang['add_another']         = "Baþka ekle";
+$lang['displayed']           = "gï¿½rï¿½ntï¿½lendi";
+$lang['add_another']         = "Baï¿½ka ekle";
 $lang['action']              = 'Aksiyon';
 
 #
 # Multiuser
 #
 
-$lang['enterusername']       = "Lütfen devam etmek için kullanýcý adý ve parolanýzý giriþ yapýnýz.";
-$lang['stayloggedin']        = "Bu bilgisayarda beni hatýrla";
-$lang['login']               = "Giriþ Yap";
-$lang['logout']              = "Çýkýþ Yap";
+$lang['enterusername']       = "Lï¿½tfen devam etmek iï¿½in kullanï¿½cï¿½ adï¿½ ve parolanï¿½zï¿½ giriï¿½ yapï¿½nï¿½z.";
+$lang['stayloggedin']        = "Bu bilgisayarda beni hatï¿½rla";
+$lang['login']               = "Giriï¿½ Yap";
+$lang['logout']              = "ï¿½ï¿½kï¿½ï¿½ Yap";
 $lang['owner']               = "Sahibi";
-$lang['loggedinas']          = "Giriþ yapan";
+$lang['loggedinas']          = "Giriï¿½ yapan";
 
-$lang['username']            = "Kullanýcý adý";
-$lang['password']            = "Parolasý";
-$lang['permissions']         = "Haklarý";
-$lang['perm_admin']          = "Yönetici";
-$lang['perm_readall']        = "Hepsini görebilir";
-$lang['perm_writeall']       = "Hepsini düzenleyebilir";
-$lang['perm_write']          = "Sahip olduklarýný düzenleyebilir";
-$lang['perm_adult']          = "Adultlarý görebilir";
-$lang['write']               = "Filmleri düzenleyebilir";
-$lang['read']                = "Filmleri görüntüleyebilir";
-$lang['update']              = "güncelle";
-$lang['create']              = "oluþtur";
-$lang['existingusers']       = "Varolan kullanýcýlar";
-$lang['permforuser']         = "Kullanýcý haklarý";
-$lang['createuser']          = "Yeni kullanýcý oluþtur";
+$lang['username']            = "Kullanï¿½cï¿½ adï¿½";
+$lang['password']            = "Parolasï¿½";
+$lang['permissions']         = "Haklarï¿½";
+$lang['perm_admin']          = "Yï¿½netici";
+$lang['perm_readall']        = "Hepsini gï¿½rebilir";
+$lang['perm_writeall']       = "Hepsini dï¿½zenleyebilir";
+$lang['perm_write']          = "Sahip olduklarï¿½nï¿½ dï¿½zenleyebilir";
+$lang['perm_adult']          = "Adultlarï¿½ gï¿½rebilir";
+$lang['write']               = "Filmleri dï¿½zenleyebilir";
+$lang['read']                = "Filmleri gï¿½rï¿½ntï¿½leyebilir";
+$lang['update']              = "gï¿½ncelle";
+$lang['create']              = "oluï¿½tur";
+$lang['existingusers']       = "Varolan kullanï¿½cï¿½lar";
+$lang['permforuser']         = "Kullanï¿½cï¿½ haklarï¿½";
+$lang['createuser']          = "Yeni kullanï¿½cï¿½ oluï¿½tur";
 $lang['email']               = "E-Mail";
-$lang['borrowask']           = "Ödünç almak için sor";
+$lang['borrowask']           = "ï¿½dï¿½nï¿½ almak iï¿½in sor";
 
-$lang['msg_usercreated']     = "Kullanýcý oluþturuldu";
-$lang['msg_permpassupd']     = "Haklar ve parola güncellendi.";
-$lang['msg_permupd']         = "Haklar güncellendi";
-$lang['msg_userdel']         = "Kullanýcý silindi";
-$lang['msg_loggedoff']       = "Çýkýþ yaptýnýz";
-$lang['msg_invalidchar']     = "Yanlýþ karakterli kullanýcý adý yazdýnýz";
-$lang['msg_loginfailed']     = "Giriþ baþarýsýz";
-$lang['msg_borrowasksubject']= "[MyFilms] %title% için sorulan ödünç istekleri";
-$lang['msg_borrowaskmail']   = "Kullanýcý %user% (%usermail%) \"%title%\" (DiskID %diskid%) ödünç alýnmak için soruyor.\n\nVideo-URL: %url%\n\n\n\n-- \nGönderen MyFilms";
-$lang['msg_borrowaskok']     = "Talebiniz film sahibine gönderilmiþtir.";
-$lang['msg_borrowaskfail']   = "Bazý nedenlerden dolayý talebiniz gönderilemedi.";
+$lang['msg_usercreated']     = "Kullanï¿½cï¿½ oluï¿½turuldu";
+$lang['msg_permpassupd']     = "Haklar ve parola gï¿½ncellendi.";
+$lang['msg_permupd']         = "Haklar gï¿½ncellendi";
+$lang['msg_userdel']         = "Kullanï¿½cï¿½ silindi";
+$lang['msg_loggedoff']       = "ï¿½ï¿½kï¿½ï¿½ yaptï¿½nï¿½z";
+$lang['msg_invalidchar']     = "Yanlï¿½ï¿½ karakterli kullanï¿½cï¿½ adï¿½ yazdï¿½nï¿½z";
+$lang['msg_loginfailed']     = "Giriï¿½ baï¿½arï¿½sï¿½z";
+$lang['msg_borrowasksubject']= "[MyFilms] %title% iï¿½in sorulan ï¿½dï¿½nï¿½ istekleri";
+$lang['msg_borrowaskmail']   = "Kullanï¿½cï¿½ %user% (%usermail%) \"%title%\" (DiskID %diskid%) ï¿½dï¿½nï¿½ alï¿½nmak iï¿½in soruyor.\n\nVideo-URL: %url%\n\n\n\n-- \nGï¿½nderen MyFilms";
+$lang['msg_borrowaskok']     = "Talebiniz film sahibine gï¿½nderilmiï¿½tir.";
+$lang['msg_borrowaskfail']   = "Bazï¿½ nedenlerden dolayï¿½ talebiniz gï¿½nderilemedi.";
 
 #
 # Phrases
 #
 
-$lang['available']           = "kullanýlabilir.";
+$lang['available']           = "kullanï¿½labilir.";
 $lang['deleted']             = "Video silindi.";
 $lang['genre_desc']          = "Kategoriler";
-$lang['keywords_desc']       = "Anahtar kelimeler tüm alanlarda aranacaktýr. AND, NOT ve OR kullanabilirsiniz.";
-$lang['lentto']              = "ödünç verilmiþ. Ödünç alan : ";
-$lang['listallfiles']        = "tüm alanlarý listele";
-$lang['look_imdb']           = "eksik bilgileri IMDB'den tamamlamaya çalýþ";
-$lang['really_del']          = "Gerçekten silinsin mi";
-$lang['returned']            = "Geri dönüldü";
-$lang['notavail']            = "<span class=\"notavail\">KULLANILABÝLÝR DEÐÝL</span><br />. Ödünç alan : ";
-$lang['curlent']             = "Ödünç alan:";
-$lang['curlentfrom']         = "Ödünç veren";
-$lang['fieldselect']         = "Arama alanlarý";
-$lang['selectall']           = "Hepsini seç";
+$lang['keywords_desc']       = "Anahtar kelimeler tï¿½m alanlarda aranacaktï¿½r. AND, NOT ve OR kullanabilirsiniz.";
+$lang['lentto']              = "ï¿½dï¿½nï¿½ verilmiï¿½. ï¿½dï¿½nï¿½ alan : ";
+$lang['listallfiles']        = "tï¿½m alanlarï¿½ listele";
+$lang['look_imdb']           = "eksik bilgileri IMDB'den tamamlamaya ï¿½alï¿½ï¿½";
+$lang['really_del']          = "Gerï¿½ekten silinsin mi";
+$lang['returned']            = "Geri dï¿½nï¿½ldï¿½";
+$lang['notavail']            = "<span class=\"notavail\">KULLANILABï¿½Lï¿½R DEï¿½ï¿½L</span><br />. ï¿½dï¿½nï¿½ alan : ";
+$lang['curlent']             = "ï¿½dï¿½nï¿½ alan:";
+$lang['curlentfrom']         = "ï¿½dï¿½nï¿½ veren";
+$lang['fieldselect']         = "Arama alanlarï¿½";
+$lang['selectall']           = "Hepsini seï¿½";
 
 #
 # Menue
 #
 
-$lang['browse']              = "Gözat";
-$lang['borrow']              = "Ödünç Al";
+$lang['browse']              = "Gï¿½zat";
+$lang['borrow']              = "ï¿½dï¿½nï¿½ Al";
 $lang['delete']              = "Sil";
-$lang['edit']                = "Düzenle";
+$lang['edit']                = "Dï¿½zenle";
 $lang['perm']                = "Haklar";
 $lang['copy']                = "Kopyala";
 $lang['n_e_w']               = "Yeni";
 $lang['random']              = "Rastgele";
 $lang['search']              = "Arama";
-$lang['statistics']          = "Ýstatistikler";
-$lang['view']                = "Görüntüle";
+$lang['statistics']          = "ï¿½statistikler";
+$lang['view']                = "Gï¿½rï¿½ntï¿½le";
 $lang['setup']               = "Ayarlar";
-$lang['tools']               = "Araçlar";
-$lang['contrib']             = "Araçþar";
+$lang['tools']               = "Araï¿½lar";
+$lang['contrib']             = "Araï¿½ï¿½ar";
 $lang['imdbbrowser']         = "IMDB Online";
-$lang['help']                = "Yardým";
+$lang['help']                = "Yardï¿½m";
 $lang['profile']             = "Profil";
 
 #
@@ -147,16 +147,16 @@ $lang['radio_showtv']        = "TV dizisi";
 $lang['radio_unseen']        = "izlenmedi";
 $lang['radio_wanted']        = "istek listesi";
 
-$lang['radio_look_ignore']   = "görmezden gel";
+$lang['radio_look_ignore']   = "gï¿½rmezden gel";
 $lang['radio_look_lookup']   = "eksikleri gir";
-$lang['radio_look_overwrite']= "üstüne yaz";
+$lang['radio_look_overwrite']= "ï¿½stï¿½ne yaz";
 $lang['radio_look_caption']  = "veri arama";
 
 #
 # Trailers
 #
 
-$lang['trailer_search']  	   = "Film fragmaný aranýyor...";
+$lang['trailer_search']  	   = "Film fragmanï¿½ aranï¿½yor...";
 $lang['trailer_show']  	   = "Fragmanlar";
 
 #
@@ -164,16 +164,16 @@ $lang['trailer_show']  	   = "Fragmanlar";
 #
 
 $lang['averagefilesize']     = "ortalama dosya boyutu";
-$lang['averageruntime']      = "ortalama süre";
+$lang['averageruntime']      = "ortalama sï¿½re";
 $lang['languages']           = "Diller";
-$lang['multiple']            = "<small>(her filmde<br />çoklu kategori olabilir)</small>";
-$lang['numberdisks']         = "disk sayýsý";
+$lang['multiple']            = "<small>(her filmde<br />ï¿½oklu kategori olabilir)</small>";
+$lang['numberdisks']         = "disk sayï¿½sï¿½";
 $lang['totalfiles']          = "toplam dosya";
-$lang['totalruntime']        = "toplam süre";
-$lang['totalseen']           = "toplam izlediðim";
+$lang['totalruntime']        = "toplam sï¿½re";
+$lang['totalseen']           = "toplam izlediï¿½im";
 $lang['totalsize']           = "toplam boyut";
 $lang['tv_episodes']         = "TV dizileri";
-$lang['videobygen']          = "Kategorilerine göre Filmler";
+$lang['videobygen']          = "Kategorilerine gï¿½re Filmler";
 $lang['videobyvcodec']       = "Video Codec";
 $lang['videobyacodec']       = "Ses Codec";
 $lang['videobymedia']        = "Medya tipleri";
@@ -183,9 +183,9 @@ $lang['videobymedia']        = "Medya tipleri";
 #
 
 $lang['l_search']            = "Arama";
-$lang['l_select']            = "Uygun olan baþlýðý seçin:";
-$lang['l_nothing']           = "Bulunamadý.";
-$lang['l_selfsearch']        = "Kendiniz arayýn";
+$lang['l_select']            = "Uygun olan baï¿½lï¿½ï¿½ï¿½ seï¿½in:";
+$lang['l_nothing']           = "Bulunamadï¿½.";
+$lang['l_selfsearch']        = "Kendiniz arayï¿½n";
 $lang['aka']                 = "Aka";
 
 #
@@ -193,93 +193,90 @@ $lang['aka']                 = "Aka";
 #
 
 $lang['opt_general']          = 'Genel';
-$lang['opt_custom']           = 'Özel alanlar';
-$lang['opt_engines']          = 'Veri saðlayýcýsý';
-$lang['opt_security']         = 'Network ve Güvenlik';
-$lang['opt_caching']          = 'Önbellek';
+$lang['opt_custom']           = 'ï¿½zel alanlar';
+$lang['opt_engines']          = 'Veri saï¿½layï¿½cï¿½sï¿½';
+$lang['opt_security']         = 'Network ve Gï¿½venlik';
+$lang['opt_caching']          = 'ï¿½nbellek';
 $lang['opt_apikeys']       	= 'API Keys';
 
 $lang['enable']              = "aktif";
 
 $lang['help_langn']          = "Dil";
-$lang['help_lang']           = "Ülke kodunuzu seçiniz. eðer kendi lisanýnýz listede yer almýyor ise <span class=\"example\">language</span> klasörü altýnda sizin için uygun olan bir lisandaki dosyayý çevirebilirsiniz.";
+$lang['help_lang']           = "ï¿½lke kodunuzu seï¿½iniz. eï¿½er kendi lisanï¿½nï¿½z listede yer almï¿½yor ise <span class=\"example\">language</span> klasï¿½rï¿½ altï¿½nda sizin iï¿½in uygun olan bir lisandaki dosyayï¿½ ï¿½evirebilirsiniz.";
 $lang['help_autoidn']        = "Otomatik DiskID";
-$lang['help_autoid']         = "VideoDB, tanýmlama için DiskID kullanýr. Bu ID filmin ID'sinden farklýdýr ve her bir video için otomatik verilir. Eðer tek bir medya tipi içerisinde birden fazla film var ise bu Disk ID'yi kullanarak eþleþtirme yapabilirsiniz. Bu sayede herhangi bir kiþiye ödünç verdiðinizde bu DiskID'sine dahil olan tüm filmler ödünç verilmiþ sayýlýr. Eðer bu özelliði kullanmak istiyorsanýz seçiniz";
-$lang['help_templaten']      = "Görüntü";
-$lang['help_template']       = "Bu kýsýmdaki seçenekler sisteminizin görüntüsünü deðiþtirmenize yarar.";
-$lang['help_mediadefaultn']  = "Varsayýlan medya tipi";
-$lang['help_mediadefault']   = "Yeni bir film eklendiðinde hangi medya tipi otomatik olarak seçilmesini istiyorsanýz bu kýsýmdan belirleyebilirsiniz.";
-$lang['help_langdefaultn']   = "Varsayýlan lisan";
-$lang['help_langdefault']    = "Yeni bri video eklediðiniz zaman hangi dillerde olduðunu varsayýlan olarak eklemenizi saðlar. Eðer kullanmak istemiyorsanýz boþ býrakýnýz.";
-$lang['help_languageflagsn'] = "Lisan bayraklarý";
-$lang['help_languageflags']  = "Bu kýsýmda lisan bayraklarýný seçerek yeni ekleme formunda kolayca ekleme saðlayabilirsiniz.<br />Beþ adetten fazla seçmeyiniz.";
-$lang['help_filterdefaultn'] = "Varsayýlan filtre";
-$lang['help_filterdefault']  = "Sayfanýn hangi varsayýlan listeleme ile açýlmasýný istediðinizi seçin.";
-$lang['help_showtvn']        = "TV Dizilerini göster";
-$lang['help_showtv']         = "TV Dizilerinin de listelenmesini istiyorsanýz seçiniz.";
-$lang['help_orderallbydiskn']= "Disk ID'lerine göre sýrala";
-$lang['help_orderallbydisk'] = "Bu seçeneði kullanýrsanýz tümünü listelerken filmler Disk ID'lerine göre sýralanacak böylelikle ayný diskteki filmler yanyana gelecek.";
-$lang['help_removearticlesn']= "Yazýlarý kaldýr";
-$lang['help_removearticles'] = "Eðer seçilirse eklenen filmlerin isimleri örneðin; The Angel film adý Angel, The þeklinde deðiþecektir.";
-$lang['help_customn']        = "Özel alanlar";
-$lang['help_custom']         = "Dört adet özel alan belirleyebilirsiniz. 255 karakter sýnýrýný aþmayacak þekilde olmalýdýr. Bir isim verip ilgili plugini listeden seçiniz. Disble etmek için isim kýsmýný boþ býrakmanýz yeterli.";
-$lang['help_localnetn']      = "Yerel Að";
-$lang['help_localnet']       = "Yerel að içerisinde kimlerin bu siteye girmeye haklarý olduðunu ayarlayabilirsiniz. Bu <a href=\"http://www.php.net/manual/en/pcre.pattern.syntax.php\" target=\"_blank\">regular expression</a> dediðimiz bir özelliktir. bu kýsýmda bazý bilgiler vermelisiniz.<p>Örneðin:<br /><span class=\"example\">^192\.168\.1\.</span> kabul edilen IP'ler 192.168.1.1 - 192.168.1.254<br /><span class=\"example\">^(192\.168\.1\.|127\.0\.0\.1$)</span> localhost ile ayný<br /><span class=\"example\">^192\.168\.1\.22$</span> Sadece 192.168.1.22 kabul edilir<br /><span class=\"example\">^(192\.168\.1\.22|127\.0\.0\.1)$</span> localhost ile ayný<br /> Herkes için boþ býrakýn<br /></p> Uyarý: Eðer bir hata yaparsanýz kendi kendinize sistemi kilitleyebilirsiniz.";
-$lang['help_imdbOverwriten'] = "IMDB üstüne yaz";
-$lang['help_imdbOverwrite']  = "IMDB'den bakýlan ve eklenen filmler varolan kayýtlarýn üzerine yazmaz. Eðer bu seçeneði seçerseniz eskisi ile deðiþtirilir.";
-$lang['help_IMDBagen']       = "IMDB bellek süresi";
-$lang['help_IMDBage']        = "MyFilms, IMDB sorgularýný bellekte tutar. Bunun için belirtilen süreçlerde bu sorgular temizlenebilir. Bu ayarý kullanarak maksimum süresi belirlenebilir (saniye cinsinden). Varsayýlan süresi 5 gündür.";
-$lang['help_thumbnailn']     = "Küçük ekran görüntüleri";
-$lang['help_thumbnail']      = "Bu özellikle film kapaklarýnýn küçük versiyonlarýný listede görüntülemek için oluþturulur.";
-$lang['help_castcolumnsn']   = "Oyuncu sütünlarý";
-$lang['help_castcolumns']    = "Oyuncularýn listesinde sutün sayýsýný belirler.";
-$lang['help_listcolumnsn']   = "Liste sütunlarý";
-$lang['help_listcolumns']    = "Filmleri listelerken kaç sütunda listeleme yapacaðýný belirler.";
+$lang['help_autoid']         = "VideoDB, tanï¿½mlama iï¿½in DiskID kullanï¿½r. Bu ID filmin ID'sinden farklï¿½dï¿½r ve her bir video iï¿½in otomatik verilir. Eï¿½er tek bir medya tipi iï¿½erisinde birden fazla film var ise bu Disk ID'yi kullanarak eï¿½leï¿½tirme yapabilirsiniz. Bu sayede herhangi bir kiï¿½iye ï¿½dï¿½nï¿½ verdiï¿½inizde bu DiskID'sine dahil olan tï¿½m filmler ï¿½dï¿½nï¿½ verilmiï¿½ sayï¿½lï¿½r. Eï¿½er bu ï¿½zelliï¿½i kullanmak istiyorsanï¿½z seï¿½iniz";
+$lang['help_templaten']      = "Gï¿½rï¿½ntï¿½";
+$lang['help_template']       = "Bu kï¿½sï¿½mdaki seï¿½enekler sisteminizin gï¿½rï¿½ntï¿½sï¿½nï¿½ deï¿½iï¿½tirmenize yarar.";
+$lang['help_mediadefaultn']  = "Varsayï¿½lan medya tipi";
+$lang['help_mediadefault']   = "Yeni bir film eklendiï¿½inde hangi medya tipi otomatik olarak seï¿½ilmesini istiyorsanï¿½z bu kï¿½sï¿½mdan belirleyebilirsiniz.";
+$lang['help_langdefaultn']   = "Varsayï¿½lan lisan";
+$lang['help_langdefault']    = "Yeni bri video eklediï¿½iniz zaman hangi dillerde olduï¿½unu varsayï¿½lan olarak eklemenizi saï¿½lar. Eï¿½er kullanmak istemiyorsanï¿½z boï¿½ bï¿½rakï¿½nï¿½z.";
+$lang['help_languageflagsn'] = "Lisan bayraklarï¿½";
+$lang['help_languageflags']  = "Bu kï¿½sï¿½mda lisan bayraklarï¿½nï¿½ seï¿½erek yeni ekleme formunda kolayca ekleme saï¿½layabilirsiniz.<br />Beï¿½ adetten fazla seï¿½meyiniz.";
+$lang['help_filterdefaultn'] = "Varsayï¿½lan filtre";
+$lang['help_filterdefault']  = "Sayfanï¿½n hangi varsayï¿½lan listeleme ile aï¿½ï¿½lmasï¿½nï¿½ istediï¿½inizi seï¿½in.";
+$lang['help_showtvn']        = "TV Dizilerini gï¿½ster";
+$lang['help_showtv']         = "TV Dizilerinin de listelenmesini istiyorsanï¿½z seï¿½iniz.";
+$lang['help_orderallbydiskn']= "Disk ID'lerine gï¿½re sï¿½rala";
+$lang['help_orderallbydisk'] = "Bu seï¿½eneï¿½i kullanï¿½rsanï¿½z tï¿½mï¿½nï¿½ listelerken filmler Disk ID'lerine gï¿½re sï¿½ralanacak bï¿½ylelikle aynï¿½ diskteki filmler yanyana gelecek.";
+$lang['help_removearticlesn']= "Yazï¿½larï¿½ kaldï¿½r";
+$lang['help_removearticles'] = "Eï¿½er seï¿½ilirse eklenen filmlerin isimleri ï¿½rneï¿½in; The Angel film adï¿½ Angel, The ï¿½eklinde deï¿½iï¿½ecektir.";
+$lang['help_customn']        = "ï¿½zel alanlar";
+$lang['help_custom']         = "Dï¿½rt adet ï¿½zel alan belirleyebilirsiniz. 255 karakter sï¿½nï¿½rï¿½nï¿½ aï¿½mayacak ï¿½ekilde olmalï¿½dï¿½r. Bir isim verip ilgili plugini listeden seï¿½iniz. Disble etmek iï¿½in isim kï¿½smï¿½nï¿½ boï¿½ bï¿½rakmanï¿½z yeterli.";
+$lang['help_localnetn']      = "Yerel Aï¿½";
+$lang['help_localnet']       = "Yerel aï¿½ iï¿½erisinde kimlerin bu siteye girmeye haklarï¿½ olduï¿½unu ayarlayabilirsiniz. Bu <a href=\"http://www.php.net/manual/en/pcre.pattern.syntax.php\" target=\"_blank\">regular expression</a> dediï¿½imiz bir ï¿½zelliktir. bu kï¿½sï¿½mda bazï¿½ bilgiler vermelisiniz.<p>ï¿½rneï¿½in:<br /><span class=\"example\">^192\.168\.1\.</span> kabul edilen IP'ler 192.168.1.1 - 192.168.1.254<br /><span class=\"example\">^(192\.168\.1\.|127\.0\.0\.1$)</span> localhost ile aynï¿½<br /><span class=\"example\">^192\.168\.1\.22$</span> Sadece 192.168.1.22 kabul edilir<br /><span class=\"example\">^(192\.168\.1\.22|127\.0\.0\.1)$</span> localhost ile aynï¿½<br /> Herkes iï¿½in boï¿½ bï¿½rakï¿½n<br /></p> Uyarï¿½: Eï¿½er bir hata yaparsanï¿½z kendi kendinize sistemi kilitleyebilirsiniz.";
+$lang['help_imdbOverwriten'] = "IMDB ï¿½stï¿½ne yaz";
+$lang['help_imdbOverwrite']  = "IMDB'den bakï¿½lan ve eklenen filmler varolan kayï¿½tlarï¿½n ï¿½zerine yazmaz. Eï¿½er bu seï¿½eneï¿½i seï¿½erseniz eskisi ile deï¿½iï¿½tirilir.";
+$lang['help_IMDBagen']       = "IMDB bellek sï¿½resi";
+$lang['help_IMDBage']        = "MyFilms, IMDB sorgularï¿½nï¿½ bellekte tutar. Bunun iï¿½in belirtilen sï¿½reï¿½lerde bu sorgular temizlenebilir. Bu ayarï¿½ kullanarak maksimum sï¿½resi belirlenebilir (saniye cinsinden). Varsayï¿½lan sï¿½resi 5 gï¿½ndï¿½r.";
+$lang['help_thumbnailn']     = "Kï¿½ï¿½ï¿½k ekran gï¿½rï¿½ntï¿½leri";
+$lang['help_thumbnail']      = "Bu ï¿½zellikle film kapaklarï¿½nï¿½n kï¿½ï¿½ï¿½k versiyonlarï¿½nï¿½ listede gï¿½rï¿½ntï¿½lemek iï¿½in oluï¿½turulur.";
+$lang['help_castcolumnsn']   = "Oyuncu sï¿½tï¿½nlarï¿½";
+$lang['help_castcolumns']    = "Oyuncularï¿½n listesinde sutï¿½n sayï¿½sï¿½nï¿½ belirler.";
+$lang['help_listcolumnsn']   = "Liste sï¿½tunlarï¿½";
+$lang['help_listcolumns']    = "Filmleri listelerken kaï¿½ sï¿½tunda listeleme yapacaï¿½ï¿½nï¿½ belirler.";
 
 
 
 
 $lang['help_proxy_hostn']    = "Proxy sunucusu";
-$lang['help_proxy_host']     = "Eðer MyFilms bir proxy sunucusunun ardýnda barýndýrýlýyor ise bilgilerini girmeniz gerekmektedir.";
+$lang['help_proxy_host']     = "Eï¿½er MyFilms bir proxy sunucusunun ardï¿½nda barï¿½ndï¿½rï¿½lï¿½yor ise bilgilerini girmeniz gerekmektedir.";
 $lang['help_proxy_portn']    = "Proxy port";
-$lang['help_proxy_port']     = "Proxy portunu giriniz örneðin : <span class=\"example\">8080</span>.";
-$lang['help_actorpicsn']     = "Aktör resimleri";
-$lang['help_actorpics']      = "Bu kýsým aktörlerin resimlerinin kullanýlýp kullanýlmayacaðýný belirler.";
-$lang['help_thumbAgen']      = "Aktör resimleri tekrar denemesi";
-$lang['help_thumbAge']       = "Bulunamayan aktör resimleri için saniye cinsinden tekrar deneme yaparak resminin var olup olmadýðýna bakmasý için verilecek süredir. Varsayýlan süresi 3 haftadýr.";
-$lang['help_youtubekeyn']      = "YouTube Dev API Key";
-$lang['help_youtubekey']       = "YouTube Dev API Key'i <a href='http://www.youtube.com/my_profile_dev'>http://www.youtube.com/my_profile_dev</a> adresinden elde edip bu kýsma yazarsanýz YouTube desteðiniz olmuþ olacak.";
+$lang['help_proxy_port']     = "Proxy portunu giriniz ï¿½rneï¿½in : <span class=\"example\">8080</span>.";
+$lang['help_actorpicsn']     = "Aktï¿½r resimleri";
+$lang['help_actorpics']      = "Bu kï¿½sï¿½m aktï¿½rlerin resimlerinin kullanï¿½lï¿½p kullanï¿½lmayacaï¿½ï¿½nï¿½ belirler.";
+$lang['help_thumbAgen']      = "Aktï¿½r resimleri tekrar denemesi";
+$lang['help_thumbAge']       = "Bulunamayan aktï¿½r resimleri iï¿½in saniye cinsinden tekrar deneme yaparak resminin var olup olmadï¿½ï¿½ï¿½na bakmasï¿½ iï¿½in verilecek sï¿½redir. Varsayï¿½lan sï¿½resi 3 haftadï¿½r.";
 $lang['help_shownewn']       = "Yeni Filmler";
-$lang['help_shownew']        = "Yeni olarak nitelendirilecek filmlerin sayýsý.";
-$lang['help_imdbBrowsern']   = "IMDB Gözatma";
-$lang['help_imdbBrowser']    = "IMDB'yi MyFilms içerisinde gezinebilmenizi ve kolay yoldan film eklemenizi saðlar.";
+$lang['help_shownew']        = "Yeni olarak nitelendirilecek filmlerin sayï¿½sï¿½.";
+$lang['help_imdbBrowsern']   = "IMDB Gï¿½zatma";
+$lang['help_imdbBrowser']    = "IMDB'yi MyFilms iï¿½erisinde gezinebilmenizi ve kolay yoldan film eklemenizi saï¿½lar.";
 
-$lang['help_multiuser']      = "Bu özellik çoklu kullanýcý özelliðini aktif hale getirir.";
-$lang['help_multiusern']     = "Çoklu kullanýcý desteði";
-$lang['help_usermanager']    = "Bu linki takip ederek kullanýcý ekleme, düzenleme ve silme iþlemleri ile haklarýný tanýmlayabiirsiniz.";
-$lang['help_usermanagern']   = "Kullanýcý Yönetimi";
-$lang['help_permmanager']    = "Kullanýcý haklarýný düzenleyiniz.";
-$lang['help_permmanagern']   = "Haklarýn Düzenlenmesi";
-$lang['help_denyguest']      = "Bu kýsým seçilirse normal ziyaretçilerin filmleri görmeleri engellenir. Sadece kayýtlý kullanýcýlar görüntüleyebilir. (Bu özellik çoklu kullanýcý seçeneði aktif ise kullanýlabilir.)";
-$lang['help_denyguestn']     = "Ziyaretçi giriþine kapalý";
-$lang['help_adultgenres']    = "Kategoriler içerisindeki filmlerden 'yetiþkin' içerikli olanlarýnýn görüntülenmesini kapatýr. Bu sadece yetiþkin içerikliler için deðil sizin CTRL ile basýlý tutarak seçeceðiniz birden fazla kategori için de geçerli olur.";
-$lang['help_adultgenresn']   = "Yetiþkin Kategorileri";
-$lang['help_pageno']   	   = "Sayfa baþýna gösterilecek film sayýsý. Eðer 0 kullanýrsanýz sayfalara bölme iptal edilip tüm filmler tek sayfada gösterilir.";
-$lang['help_pagenon']        = "Sayfa baþýna maksimum film";
+$lang['help_multiuser']      = "Bu ï¿½zellik ï¿½oklu kullanï¿½cï¿½ ï¿½zelliï¿½ini aktif hale getirir.";
+$lang['help_multiusern']     = "ï¿½oklu kullanï¿½cï¿½ desteï¿½i";
+$lang['help_usermanager']    = "Bu linki takip ederek kullanï¿½cï¿½ ekleme, dï¿½zenleme ve silme iï¿½lemleri ile haklarï¿½nï¿½ tanï¿½mlayabiirsiniz.";
+$lang['help_usermanagern']   = "Kullanï¿½cï¿½ Yï¿½netimi";
+$lang['help_permmanager']    = "Kullanï¿½cï¿½ haklarï¿½nï¿½ dï¿½zenleyiniz.";
+$lang['help_permmanagern']   = "Haklarï¿½n Dï¿½zenlenmesi";
+$lang['help_denyguest']      = "Bu kï¿½sï¿½m seï¿½ilirse normal ziyaretï¿½ilerin filmleri gï¿½rmeleri engellenir. Sadece kayï¿½tlï¿½ kullanï¿½cï¿½lar gï¿½rï¿½ntï¿½leyebilir. (Bu ï¿½zellik ï¿½oklu kullanï¿½cï¿½ seï¿½eneï¿½i aktif ise kullanï¿½labilir.)";
+$lang['help_denyguestn']     = "Ziyaretï¿½i giriï¿½ine kapalï¿½";
+$lang['help_adultgenres']    = "Kategoriler iï¿½erisindeki filmlerden 'yetiï¿½kin' iï¿½erikli olanlarï¿½nï¿½n gï¿½rï¿½ntï¿½lenmesini kapatï¿½r. Bu sadece yetiï¿½kin iï¿½erikliler iï¿½in deï¿½il sizin CTRL ile basï¿½lï¿½ tutarak seï¿½eceï¿½iniz birden fazla kategori iï¿½in de geï¿½erli olur.";
+$lang['help_adultgenresn']   = "Yetiï¿½kin Kategorileri";
+$lang['help_pageno']   	   = "Sayfa baï¿½ï¿½na gï¿½sterilecek film sayï¿½sï¿½. Eï¿½er 0 kullanï¿½rsanï¿½z sayfalara bï¿½lme iptal edilip tï¿½m filmler tek sayfada gï¿½sterilir.";
+$lang['help_pagenon']        = "Sayfa baï¿½ï¿½na maksimum film";
 
-$lang['help_engine']         = "MyFilms datalarý bu kýsmý seçerseniz %s 'dan çekecektir.";
-$lang['help_defaultenginen'] = "Varsayýlan veri saðlayýcýsý";
-$lang['help_defaultengine']  = "Nereden seçerseniz MyFilms verileri oradan otomatik yakalayacaktýr.";
-$lang['help_enginegoogle']   = "Google sadece resim arama için kullanýlabilir.";
-$lang['help_engexperimental']= "<br/>Dikkat: Bu veri saðlayýcýsý deneme aþamasýndadýr. Verileri saðlýklý alamayabilirsiniz.";
+$lang['help_engine']         = "MyFilms datalarï¿½ bu kï¿½smï¿½ seï¿½erseniz %s 'dan ï¿½ekecektir.";
+$lang['help_defaultenginen'] = "Varsayï¿½lan veri saï¿½layï¿½cï¿½sï¿½";
+$lang['help_defaultengine']  = "Nereden seï¿½erseniz MyFilms verileri oradan otomatik yakalayacaktï¿½r.";
+$lang['help_engexperimental']= "<br/>Dikkat: Bu veri saï¿½layï¿½cï¿½sï¿½ deneme aï¿½amasï¿½ndadï¿½r. Verileri saï¿½lï¿½klï¿½ alamayabilirsiniz.";
 
-$lang['help_showtoolsn']     = "Araçlarý Göster";
-$lang['help_showtools']      = "Bu özellik içerikleri gösterecektir.";
+$lang['help_showtoolsn']     = "Araï¿½larï¿½ Gï¿½ster";
+$lang['help_showtools']      = "Bu ï¿½zellik iï¿½erikleri gï¿½sterecektir.";
 
 $lang['page']                = "Sayfa";
 $lang['of']                  = " / ";
-$lang['records']             = "kayýt var";
+$lang['records']             = "kayï¿½t var";
 
-$lang['warn_noOwner']        = "Veri kaydedilemedi - Öncelikle filmin ait olduðu kiþi seçilmeli.";
+$lang['warn_noOwner']        = "Veri kaydedilemedi - ï¿½ncelikle filmin ait olduï¿½u kiï¿½i seï¿½ilmeli.";
 
 ?>

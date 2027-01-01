@@ -211,8 +211,20 @@
 				<div class="small-12 large-6 columns">
 					<label for="imgurl">
 						{$lang.coverurl}
-						<a href="javascript:void(lookupImage(document.edi.title.value))"><i class="foundicon-search inline"></i></a>
-					</label>
+                                                {if $watchmode_enabled}
+                                                    <a href="javascript:void(lookupImage(document.edi.title.value))"
+                                                       title="Search images">
+                                                        <i class="foundicon-search inline"></i>
+                                                    </a>
+                                                {else}
+                                                    <span title="Image search unavailable: Watchmode not configured"
+                                                          style="display:inline-block; position:relative; opacity:0.4; cursor:not-allowed;">
+                                                        <i class="foundicon-search inline"></i>
+                                                        <span style="position:absolute; left:0; top:50%; width:100%;
+                                                                     border-top:2px solid red; transform:rotate(-45deg);"></span>
+                                                    </span>
+                                                {/if}
+                                        </label>
 
 					<input type="text" name="imgurl" id="imgurl" value="{if !empty($video.q_imgurl)}{$video.q_imgurl}{/if}" />
 				</div><!-- col -->

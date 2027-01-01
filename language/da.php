@@ -224,8 +224,6 @@ $lang['help_imdbOverwriten'] = "IMDB overskriv";
 $lang['help_IMDBagen']       = "IMDB cache alder";
 $lang['help_castcolumnsn']   = "Medvirkende kolonner";
 $lang['help_listcolumnsn']   = "Liste kolonner";
-$lang['help_youtubekeyn']      = "YouTube Dev API nøgle";
-$lang['help_youtubekey']       = "Anskaf en YouTube Dev API nøgle fra <a href='http://www.youtube.com/my_profile_dev'>http://www.youtube.com/my_profile_dev</a> for at aktivere YouTube support.";
 $lang['help_shownewn']       = "Nye film";
 
 $lang['help_showtoolsn']     = "Vis værktøjer";

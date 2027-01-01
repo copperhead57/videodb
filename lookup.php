@@ -82,7 +82,7 @@ switch ($engine)
                     break;
 
     default:
-                    // tvcom, amazon, google
+                    // tvcom, amazon, watchmode
                     if (!empty($find))
                     {
                         $result     = engineSearch($find, $engine);

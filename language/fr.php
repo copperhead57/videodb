@@ -252,7 +252,6 @@ $lang['help_pagenon']        = "Nombre maximum d'éléments par page";
 $lang['help_engine']         = "Activer cette option permettra à videoDB de récupérer les données depuis %s.";
 $lang['help_defaultenginen'] = "Fournisseur de données par défaut";
 $lang['help_defaultengine']  = "Choisissez depuis quel fournisseur videoDB doit récupérer ses données par défaut.";
-$lang['help_enginegoogle']   = "Recherche d'images seulement.";
 $lang['help_engexperimental']= "<br/>Notez que ce fournisseur est encore à l'état expérimental et peut ne pas fonctionner comme escompté.";
 
 $lang['help_showtoolsn']     = "Monter utilitaires";

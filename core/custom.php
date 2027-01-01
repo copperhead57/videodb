@@ -40,7 +40,7 @@ $allcustomtypes=array('',
                       'url',
                       'ed2k',
                       'language',
-                      'orgtitle',
+                      'origtitle',
                       'movix',
                       'mpaa',
                       'bbfc',
@@ -264,7 +264,7 @@ function custom_barcode_output($cn,$cv)
  *
  * @author Stephan Zalewski <stephan-01@gmx.de>
  */
-function custom_orgtitle_input($cn,$cv)
+function custom_origtitle_input($cn,$cv)
 {
     global $config;
     global $imdbdata;
@@ -293,7 +293,7 @@ function custom_orgtitle_input($cn,$cv)
  *
  * @author Stephan Zalewski <stephan-01@gmx.de>
  */
-function custom_orgtitle_output($cn,$cv)
+function custom_origtitle_output($cn,$cv)
 {
     return custom_text_output($cn,$cv);
 }

@@ -291,19 +291,18 @@ function imdbData($imdbID)
         $data['subtitle'] = trim($parts[1] ?? '');
         if (!empty($titleType['isSeries'])) 
         {
-            $data['tvseries_id'] = preg_replace('/^tt/', '', $imdbid);
+            $data['tvseries_id'] = preg_replace('/^tt/', '', $imdbID);
         }
     }
 
     // original title
-    $data['orgtitle'] = trim($titleData['originalTitleText']['text'] ?? '');
+    $data['origtitle'] = trim($titleData['originalTitleText']['text'] ?? '');
 
     // Cover URL
     $data['coverurl'] = imdbGetCoverURL($resp['data'], $json_data);
 
     // MPAA Rating
-    $data['mpaa'] = "";
-    $data['mpaa'] = $json_data["props"]["pageProps"]["aboveTheFoldData"]["certificate"]["rating"];
+    $data['mpaa'] = $json_data['props']['pageProps']['aboveTheFoldData']['certificate']['rating'] ?? '';
 
     // Runtime
     if (filter_var($json_data["props"]["pageProps"]["aboveTheFoldData"]["runtime"]["seconds"], FILTER_SANITIZE_NUMBER_INT) > 0) {
@@ -397,7 +396,9 @@ function imdbData($imdbID)
     if (!$resp['success']) 
     {
         $CLIENTERROR .= $resp['error']."\n";
-        dlog("ERROR - get FULLCREDITS: ".$resp['error']);
+        dlog("ERROR - get FULLCREDITS: " .
+             $resp['error']. 
+             "   url: ".$imdbServer.'/title/tt'.$imdbID.'/fullcredits');
     }
                 
     // for testing
@@ -677,6 +678,8 @@ function imdbGetDirectors(array $category)
 function imdbCast(array $items)
 {
     global $imdbIdPrefix;
+    
+    $cast = '';
     
     // Loop through each item in the items array
     foreach ($items as $item) 
